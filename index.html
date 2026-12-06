@@ -44,6 +44,23 @@ main{margin:52px 0 0 270px;padding:20px 24px 80px;max-width:1000px}
 .sp{flex:1}
 textarea.code{display:block;width:100%;border:0;outline:0;resize:none;padding:10px 12px;font:13.5px/1.55 Consolas,"D2Coding","Courier New",monospace;background:#fff;color:#1f2430;tab-size:4;min-height:56px}
 textarea.code[readonly]{background:#f7f7f9;color:#444}
+.CodeMirror{height:auto;max-height:520px;font:13.5px/1.55 Consolas,"D2Coding","Courier New",monospace;background:#fff;color:#1f2430;border:0}
+.CodeMirror-scroll{max-height:520px;min-height:56px}
+.CodeMirror pre.CodeMirror-line,.CodeMirror pre.CodeMirror-line-like{padding:0 12px}
+.CodeMirror-gutters{background:#f2f4f8;border-right:1px solid var(--line)}
+.CodeMirror-linenumber{color:#98a2b3;font-size:12px}
+.CodeMirror-cursor{border-left:2px solid #111}
+.CodeMirror-selected{background:#cfe0ff!important}
+.cm-s-jup .cm-keyword{color:#008000;font-weight:bold}.cm-s-jup .cm-atom{color:#008000;font-weight:bold}
+.cm-s-jup .cm-builtin{color:#008000}.cm-s-jup .cm-operator{color:#aa22ff;font-weight:bold}
+.cm-s-jup .cm-number{color:#066}.cm-s-jup .cm-string,.cm-s-jup .cm-string-2{color:#ba2121}
+.cm-s-jup .cm-comment{color:#408080;font-style:italic}.cm-s-jup .cm-def{color:#0000ff}
+.cm-s-jup .cm-variable-2{color:#1f2430}.cm-s-jup .cm-variable-3{color:#0055aa}
+.cm-s-jup .cm-meta{color:#aa22ff}.cm-s-jup .cm-error{color:#f00;background:#fdecea}
+.cm-s-jup .CodeMirror-matchingbracket{background:#d0f0d0;color:inherit!important;outline:1px solid #8c8}
+.cm-s-jup .CodeMirror-nonmatchingbracket{background:#fdecea}
+.CodeMirror.cm-s-jup.CodeMirror-focused{box-shadow:inset 3px 0 0 var(--pri)}
+.CodeMirror-readonly{background:#f7f7f9}
 .out{padding:8px 12px;border-top:1px solid var(--line);font-size:13px}
 .out pre{margin:0;white-space:pre-wrap;font:13px/1.5 Consolas,"D2Coding",monospace;overflow-wrap:anywhere}
 .box{border-radius:8px;padding:8px 12px;margin:6px 0;font-size:13px}
@@ -79,6 +96,12 @@ textarea.code[readonly]{background:#f7f7f9;color:#444}
 <main id="main"></main>
 <div class="modal" id="modal"><div class="panel" id="panel"></div></div>
 
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/comment/comment.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
 <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
@@ -127,6 +150,29 @@ function decorate(root){
     pre.appendChild(b);
   });
   root.querySelectorAll('a').forEach(a=>{a.target='_blank'; a.rel='noopener'});
+}
+/* 코드 에디터(CodeMirror): 색 구분, 자동 들여쓰기, 괄호 자동 닫기. 실패 시 일반 textarea로 동작 */
+function mkEditor(ta,opt){
+  opt=opt||{};
+  if(!window.CodeMirror||!CodeMirror.modes||!CodeMirror.modes.python) return null;
+  const cm=CodeMirror.fromTextArea(ta,{
+    mode:'python', theme:'jup', lineNumbers:true, indentUnit:4, tabSize:4, indentWithTabs:false,
+    smartIndent:true, electricChars:true, matchBrackets:true, autoCloseBrackets:true,
+    viewportMargin:Infinity, lineWrapping:false, readOnly:!!opt.readonly,
+    extraKeys:{
+      Tab:c=>{ if(c.somethingSelected()) c.indentSelection('add'); else c.replaceSelection('    ','end'); },
+      'Shift-Tab':c=>c.indentSelection('subtract'),
+      'Ctrl-/':c=>c.toggleComment({lineComment:'#'}),'Cmd-/':c=>c.toggleComment({lineComment:'#'}),
+      'Ctrl-Enter':()=>opt.onRun&&opt.onRun(), 'Cmd-Enter':()=>opt.onRun&&opt.onRun()
+    }
+  });
+  // 기존 코드가 ta.value 로 읽고 쓰므로 textarea의 value를 에디터에 연결
+  Object.defineProperty(ta,'value',{get:()=>cm.getValue(), set:v=>{cm.setValue(v==null?'':String(v));}, configurable:true});
+  cm.on('change',(c,ch)=>{ if(ch.origin!=='setValue') ta.dispatchEvent(new Event('input')); });
+  const w=cm.getWrapperElement();
+  if(window.ResizeObserver){ let busy=false; new ResizeObserver(()=>{ if(busy) return; busy=true; requestAnimationFrame(()=>{cm.refresh();busy=false;}); }).observe(w); }
+  setTimeout(()=>cm.refresh(),0);
+  ta._cm=cm; return cm;
 }
 function autoH(t){ t.style.height='auto'; t.style.height=Math.min(Math.max(t.scrollHeight,56),520)+'px'; }
 const key=(lid,i)=>lid+':'+i;
@@ -196,15 +242,17 @@ function renderCell(L,c,i){
     <textarea class="code" spellcheck="false" ${isCheck?'readonly':''}></textarea>
     <div class="out" data-out style="display:none"></div><div class="ai" data-ai style="display:none"></div>`;
   const ta=$('textarea',wrap), top=$('.top',wrap);
-  ta.value = saved!==null?saved:c.s; setTimeout(()=>autoH(ta),0);
+  ta.value = saved!==null?saved:c.s;
+  const cm=mkEditor(ta,{readonly:isCheck,onRun:()=>{ if(!isCheck) doRun(L,i,wrap,false); }});
+  if(!cm) setTimeout(()=>autoH(ta),0);
   const mk=(txt,cls,fn)=>{const b=document.createElement('button'); b.className='btn '+(cls||''); b.textContent=txt; b.onclick=()=>fn(b); top.appendChild(b); return b;};
   if(isCheck){
-    ta.style.display='none';
-    mk('👁 채점 코드 보기','',b=>{ta.style.display=ta.style.display==='none'?'block':'none'; autoH(ta)});
+    const box=cm?cm.getWrapperElement():ta; box.style.display='none';
+    mk('👁 채점 코드 보기','',b=>{box.style.display=box.style.display==='none'?'block':'none'; if(cm) cm.refresh(); else autoH(ta)});
     mk('✔ 채점','pri',b=>doGrade(L,i,wrap,b));
     mk('🤖 AI 피드백','',b=>doAI(L,i,wrap,b));
   }else{
-    ta.addEventListener('input',()=>{autoH(ta); LS.set('code:'+k,ta.value)});
+    ta.addEventListener('input',()=>{ if(!cm) autoH(ta); LS.set('code:'+k,ta.value)});
     ta.addEventListener('keydown',e=>{
       if(e.key==='Tab'){e.preventDefault(); const s=ta.selectionStart; ta.setRangeText('    ',s,ta.selectionEnd,'end'); ta.dispatchEvent(new Event('input'));}
       if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault(); doRun(L,i,wrap,false);}
@@ -213,7 +261,7 @@ function renderCell(L,c,i){
     if(hasGrader) mk('▶ 실행+채점','',b=>doRun(L,i,wrap,true,b));
     mk('🤖 AI 피드백','',b=>doAI(L,i,wrap,b));
     if(c.ans) mk('💡 정답 보기','',b=>toggleAns(L,i,wrap,b));
-    mk('↺','',b=>{ if(confirm('이 셀을 원본 상태로 되돌립니다.')){ta.value=c.s; LS.del('code:'+k); autoH(ta);} });
+    mk('↺','',b=>{ if(confirm('이 셀을 원본 상태로 되돌립니다.')){ta.value=c.s; LS.del('code:'+k); if(!cm) autoH(ta);} });
   }
   return wrap;
 }
@@ -286,7 +334,7 @@ function toggleAns(L,i,wrap,btn){
   if(!confirm('먼저 스스로 시도해 보세요. 정답(제공된 Answer 파일의 코드)을 볼까요?')) return;
   a=document.createElement('div'); a.className='ans';
   a.innerHTML=`<div class="lab">제공된 정답 예시 (3_PRACTICE_ANSWER)</div><textarea class="code" readonly></textarea><div style="padding:0 10px 8px"><button class="btn">내 셀에 붙여넣기</button></div>`;
-  const t=$('textarea',a); t.value=L.cells[i].ans; setTimeout(()=>autoH(t),0);
+  const t=$('textarea',a); t.value=L.cells[i].ans; if(!mkEditor(t,{readonly:true})) setTimeout(()=>autoH(t),0);
   $('button',a).onclick=()=>{ if(confirm('현재 작성한 코드를 정답으로 덮어씁니다.')){ const ta=$('textarea',wrap); ta.value=L.cells[i].ans; ta.dispatchEvent(new Event('input')); } };
   wrap.appendChild(a); btn.textContent='💡 정답 숨기기';
 }
@@ -392,7 +440,11 @@ $('#btnFiles').onclick=()=>{
   <label>파일 선택</label><select id="fs">${names.map(n=>`<option>${esc(n)}</option>`).join('')}</select>
   <label>내용</label><textarea class="f" id="fc" style="height:300px;font-family:Consolas,monospace"></textarea>
   <div style="margin-top:10px;display:flex;gap:8px"><button class="btn pri" id="sv">저장</button><button class="btn" id="rs">원본 복원</button><button class="btn" id="cl">닫기</button></div>`);
-  const load=()=>{ const n=$('#fs',p).value; $('#fc',p).value=LS.get('file:'+n,DATA.files[n]); };
+  let fcm=null;
+  const load=()=>{ const n=$('#fs',p).value; const ta=$('#fc',p);
+    if(fcm){ fcm.toTextArea(); fcm=null; delete ta.value; }
+    ta.value=LS.get('file:'+n,DATA.files[n]);
+    if(/\.py$/.test(n)){ fcm=mkEditor(ta,{}); if(fcm) fcm.setSize(null,300); } };
   $('#fs',p).onchange=load; load();
   $('#sv',p).onclick=async()=>{ const n=$('#fs',p).value, v=$('#fc',p).value; LS.set('file:'+n,v); await ensurePy(); py.FS.writeFile(n,v); alert('저장했습니다: '+n); };
   $('#rs',p).onclick=async()=>{ const n=$('#fs',p).value; LS.del('file:'+n); await ensurePy(); py.FS.writeFile(n,DATA.files[n]); load(); };
