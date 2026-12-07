@@ -255,7 +255,7 @@ function mkEditor(ta,opt){
   if(!window.CodeMirror||!CodeMirror.modes||!CodeMirror.modes.python) return null;
   const cm=CodeMirror.fromTextArea(ta,{
     mode:'python', theme:'jup', lineNumbers:true, indentUnit:4, tabSize:4, indentWithTabs:false,
-    smartIndent:true, electricChars:true, matchBrackets:true, autoCloseBrackets:true,
+    smartIndent:true, electricChars:false, matchBrackets:true, autoCloseBrackets:true,
     viewportMargin:Infinity, lineWrapping:false, readOnly:!!opt.readonly,
     extraKeys:{
       Tab:c=>{ if(c.somethingSelected()) c.indentSelection('add'); else c.replaceSelection('    ','end'); },
