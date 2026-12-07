@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>(function(){try{var s=localStorage.getItem('swcon:theme')||localStorage.getItem('theme');var d=s?s==='dark':window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SWCON104 파이썬 실습 허브</title>
@@ -96,6 +97,53 @@ textarea.code[readonly]{background:#f7f7f9;color:#444}
 .pagehint{font-size:12px;color:var(--sub);text-align:right}
 .spin{display:inline-block;width:12px;height:12px;border:2px solid #bbb;border-top-color:var(--pri);border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px}
 @keyframes s{to{transform:rotate(360deg)}}
+
+/* ---------- 다크 모드 ---------- */
+html[data-theme=dark]{color-scheme:dark;--bg:#12141a;--card:#1b1e27;--line:#323847;--txt:#e6e8ee;--sub:#9aa3b2;--pri:#5b7cf5;--ok:#5ad39a;--okbg:#10301f;--ng:#ff8f86;--ngbg:#3b1c1b;--warn:#ffc266;--warnbg:#3a2e12;--tip:#8ab4ff;--tipbg:#172542}
+html[data-theme=dark] header,html[data-theme=dark] nav,html[data-theme=dark] .panel{background:#171a22}
+html[data-theme=dark] header input,html[data-theme=dark] .panel input,html[data-theme=dark] .panel select,html[data-theme=dark] .panel textarea.f,html[data-theme=dark] select,html[data-theme=dark] .ai textarea{background:#12141a;color:var(--txt);border-color:var(--line)}
+html[data-theme=dark] .btn,html[data-theme=dark] .chip{background:#242836;color:var(--txt);border-color:var(--line)}
+html[data-theme=dark] .btn:hover,html[data-theme=dark] nav .item:hover{background:#2d3243}
+html[data-theme=dark] .btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}html[data-theme=dark] .btn.pri:hover{background:#4a68dc}
+html[data-theme=dark] .btn.go{background:#1f9d62;border-color:#1f9d62;color:#fff}
+html[data-theme=dark] .chip.pass{background:var(--okbg);color:var(--ok);border-color:#1f6a45}html[data-theme=dark] .chip.fail{background:var(--ngbg);color:var(--ng);border-color:#7a3835}
+html[data-theme=dark] nav .item.on{background:#26304f;color:#fff}
+html[data-theme=dark] nav .bar{background:#2d3243}
+html[data-theme=dark] .cell.check{background:#181b23}
+html[data-theme=dark] .cell .top{background:#222635}
+html[data-theme=dark] .badge{background:#26304f;color:#9db6ff}html[data-theme=dark] .badge.demo{background:#2d3243;color:#b6bdcc}html[data-theme=dark] .badge.check{background:#3a2e12;color:#ffc266}
+html[data-theme=dark] .badge.pass{background:var(--okbg);color:var(--ok)}html[data-theme=dark] .badge.fail{background:var(--ngbg);color:var(--ng)}
+html[data-theme=dark] .topic .grp{background:#26304f;color:#9db6ff}
+html[data-theme=dark] .steps i{background:#323847}html[data-theme=dark] .steps i.seen{background:#4a5f9e}html[data-theme=dark] .steps i.done{background:#2fa56c}html[data-theme=dark] .steps i.cur{background:var(--pri)}
+html[data-theme=dark] .pager{background:rgba(23,26,34,.96)}
+html[data-theme=dark] .md code{background:#2a2f3e;color:#f0c987}
+html[data-theme=dark] .md pre{background:#0d0f14;border:1px solid var(--line)}
+html[data-theme=dark] .md pre code{background:none;color:#e8eaf0}
+html[data-theme=dark] .md img{background:#fff;border-radius:6px;padding:4px}
+html[data-theme=dark] .md a,html[data-theme=dark] .lhead a{color:#8ab4ff}
+html[data-theme=dark] .ai{background:#1a1f33}
+html[data-theme=dark] .ans{background:#26231a}
+html[data-theme=dark] .hit:hover{background:#242c45}html[data-theme=dark] .hit mark{background:#7a5c00;color:#fff}
+html[data-theme=dark] .box code{background:rgba(255,255,255,.1)}
+html[data-theme=dark] .modal{background:rgba(0,0,0,.65)}
+html[data-theme=dark] .CodeMirror{background:#1b1e27;color:#e6e8ee}
+html[data-theme=dark] .CodeMirror-gutters{background:#171a22;border-right:1px solid var(--line)}
+html[data-theme=dark] .CodeMirror-linenumber{color:#6c7589}
+html[data-theme=dark] .CodeMirror-cursor{border-left:2px solid #fff}
+html[data-theme=dark] .CodeMirror-selected{background:#2c4a8a!important}
+html[data-theme=dark] .CodeMirror-readonly,html[data-theme=dark] .CodeMirror-readonly .CodeMirror-scroll{background:#161920}
+html[data-theme=dark] .cm-s-jup .cm-keyword,html[data-theme=dark] .cm-s-jup .cm-atom,html[data-theme=dark] .cm-s-jup .cm-meta{color:#c678dd}
+html[data-theme=dark] .cm-s-jup .cm-builtin,html[data-theme=dark] .cm-s-jup .cm-def{color:#61afef}
+html[data-theme=dark] .cm-s-jup .cm-operator{color:#56b6c2}
+html[data-theme=dark] .cm-s-jup .cm-number{color:#d19a66}
+html[data-theme=dark] .cm-s-jup .cm-string,html[data-theme=dark] .cm-s-jup .cm-string-2{color:#98c379}
+html[data-theme=dark] .cm-s-jup .cm-comment{color:#7f8a9a}
+html[data-theme=dark] .cm-s-jup .cm-variable-2{color:#e6e8ee}html[data-theme=dark] .cm-s-jup .cm-variable-3{color:#e5c07b}
+html[data-theme=dark] .cm-s-jup .cm-error{color:#ff8f86;background:#3b1c1b}
+html[data-theme=dark] .cm-s-jup .CodeMirror-matchingbracket{background:#2d4a35;outline:1px solid #4a8a5d}
+html[data-theme=dark] .cm-s-jup .CodeMirror-nonmatchingbracket{background:#3b1c1b}
+html[data-theme=dark] .CodeMirror.cm-s-jup.CodeMirror-focused{box-shadow:inset 3px 0 0 var(--pri)}
+html[data-theme=dark] ::-webkit-scrollbar{width:11px;height:11px}html[data-theme=dark] ::-webkit-scrollbar-thumb{background:#3a4152;border-radius:6px}html[data-theme=dark] ::-webkit-scrollbar-track{background:#171a22}
 @media(max-width:800px){nav{position:static;width:auto;border:0;border-bottom:1px solid var(--line);max-height:220px}main{margin:0;padding:12px}header{position:static}body{padding-top:0}.lhead{margin-top:0}}
 </style>
 </head>
@@ -106,6 +154,7 @@ textarea.code[readonly]{background:#f7f7f9;color:#444}
   <button class="btn" id="btnIndex">📚 개념 색인</button>
   <button class="btn" id="btnFiles">📁 파일</button>
   <button class="btn" id="btnAI">⚙ AI 설정</button>
+  <button class="btn" id="btnTheme" title="다크/라이트 전환"></button>
   <span id="status">Python 미로드 (첫 실행 시 로드)</span>
 </header>
 <nav id="nav"></nav>
@@ -587,6 +636,11 @@ function showIndex(filter=''){
   $('#if',p).oninput=e=>showIndex(e.target.value); const inp=$('#if',p); inp.focus(); inp.setSelectionRange(inp.value.length,inp.value.length);
   p.querySelectorAll('.hit').forEach(el=>el.onclick=()=>{const s=rows[+el.dataset.n]; peek(s.lid,s.idx,s.end);});
 }
+function applyTheme(m){ document.documentElement.setAttribute('data-theme',m); try{localStorage.setItem('swcon:theme',m);}catch(e){}
+  $('#btnTheme').textContent=m==='dark'?'☀ 라이트':'🌙 다크';
+  document.querySelectorAll('#main .CodeMirror').forEach(e=>e.CodeMirror&&e.CodeMirror.refresh()); }
+$('#btnTheme').onclick=()=>applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark');
+applyTheme(document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light');
 $('#btnIndex').onclick=()=>showIndex();
 
 function search(q){
