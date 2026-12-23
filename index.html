@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko" data-theme="light">
+<html lang="ko" data-theme="light" data-font="pixel">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>노블시티 공업품 계산기 (0.3.0 ver)</title>
+<title>노블시티 공업품 계산기 (0.6.1 ver)</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css" />
 <style>
   :root {
@@ -379,32 +379,35 @@
     background: var(--primary-soft);
   }
 
-  /* 0.2.1 ver: 한 줄에 4개 배치 + 컴팩트 크기 */
+  /* 0.5.0 ver: 한 줄에 6개 컴팩트 버튼 배치 */
   .blueprint-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
   }
-  @media (max-width: 1024px) {
-    .blueprint-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (max-width: 1080px) {
+    .blueprint-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   }
-  @media (max-width: 680px) {
-    .blueprint-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 860px) {
+    .blueprint-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
-  @media (max-width: 400px) {
-    .blueprint-grid { grid-template-columns: 1fr; }
+  @media (max-width: 600px) {
+    .blueprint-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  }
+  @media (max-width: 380px) {
+    .blueprint-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
   .blueprint-card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 12px;
+    border-radius: 8px;
+    padding: 9px 7px;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 9px;
+    gap: 6px;
     transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
     box-shadow: var(--shadow-sm);
   }
@@ -414,31 +417,33 @@
     box-shadow: var(--shadow-md);
   }
   .blueprint-thumb {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    border-radius: 8px;
+    width: 64px;
+    height: 64px;
+    border-radius: 7px;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
     background: var(--surface-subtle);
     border: 1px solid var(--border);
+    flex-shrink: 0;
   }
   .blueprint-thumb img {
-    width: 68%;
-    height: 68%;
+    width: 74%;
+    height: 74%;
   }
   .blueprint-name {
-    font-size: 0.91rem;
+    font-size: 0.81rem;
     font-weight: 700;
     color: var(--text);
     text-align: center;
-    line-height: 1.3;
+    line-height: 1.25;
+    word-break: keep-all;
   }
   .blueprint-meta {
-    font-size: 0.75rem;
+    font-size: 0.7rem;
     color: var(--text-muted);
-    margin-top: -5px;
+    margin-top: -3px;
   }
 
   /* ===================== 화면 2: 상세 계산기 ===================== */
@@ -692,51 +697,139 @@
   .sub-panel { display: none; }
   .sub-panel.active { display: block; }
 
-  /* 화면 2: 시세 계산기 (미구현) */
+  /* 화면 2: 시세 계산기 */
   .market-card {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 22px;
-    max-width: 640px;
+    padding: 22px 24px;
+    max-width: 560px;
     box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
   }
-  .market-banner {
+  .market-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .market-head h3 {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 800;
+  }
+  .market-submeta {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+  }
+  .market-checks {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+  .market-check-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.94rem;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+    width: fit-content;
+  }
+  .market-check-row input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--green);
+    cursor: pointer;
+  }
+  .market-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .market-field-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    transition: opacity 0.15s;
+  }
+  .market-field-row.disabled {
+    opacity: 0.45;
+  }
+  .market-field-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+    min-width: 164px;
+  }
+  .market-input-group {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 0.78rem;
+  }
+  .market-input-group input {
+    width: 132px;
     font-weight: 700;
-    color: var(--amber);
-    background: var(--amber-soft);
-    padding: 4px 10px;
-    border-radius: 5px;
-    margin-bottom: 14px;
+    font-size: 0.96rem;
   }
-  .market-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-    margin-top: 14px;
+  .market-input-group input.bonus-input {
+    width: 92px;
   }
-  @media (max-width: 560px) {
-    .market-grid { grid-template-columns: 1fr; }
-  }
-  .market-stat {
-    background: var(--surface-subtle);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 14px;
-  }
-  .market-stat-label {
-    font-size: 0.8rem;
+  .market-unit {
+    font-size: 0.88rem;
+    font-weight: 700;
     color: var(--text-secondary);
-    margin-bottom: 4px;
   }
-  .market-stat-val {
-    font-size: 1.1rem;
-    font-weight: 800;
+  .market-hint {
+    font-size: 0.78rem;
     color: var(--text-muted);
+    margin-left: 4px;
+  }
+  .market-result-section {
+    margin-top: 4px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .market-result-label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .market-result-box {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 6px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 12px 16px;
+  }
+  .market-result-val {
+    font-size: 1.42rem;
+    font-weight: 800;
+    color: var(--primary);
+    letter-spacing: -0.02em;
+  }
+  .market-result-unit {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+  .market-breakdown {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-align: right;
   }
 
   /* 화면 2-1: 재료 목록 */
@@ -1151,7 +1244,7 @@
   <header class="topbar">
     <div class="brand" id="brandHome" title="설계도 목록으로 이동">
       <h1>노블시티 공업품 계산기</h1>
-      <span class="ver-tag">0.3.0 ver</span>
+      <span class="ver-tag">0.6.1 ver</span>
     </div>
     <div class="topbar-right">
       <button id="btnOpenSettings">⚙️ 설정</button>
@@ -1177,7 +1270,7 @@
             <span class="category-label">종류</span>
             <div class="custom-dropdown" id="categoryDropdown">
               <button type="button" class="dropdown-trigger" id="categoryTrigger">
-                <span id="categoryCurrentLabel">광물 설계도</span>
+                <span id="categoryCurrentLabel">입문 조합법</span>
                 <span class="caret">▼</span>
               </button>
               <div class="dropdown-menu" id="categoryMenu"></div>
@@ -1244,7 +1337,7 @@
             <!-- 우측: 마인크래프트 조합창 미리보기 -->
             <div class="crafting-preview-box">
               <div class="crafting-preview-head">
-                <span class="crafting-preview-title">마인크래프트 조합창</span>
+                <span class="crafting-preview-title">조합법</span>
                 <div class="crafting-stage-tabs" id="craftingStageTabs"></div>
               </div>
               <div class="mc-gui" id="mcCraftingGui"></div>
@@ -1254,42 +1347,72 @@
 
         <!-- 화면 2 서브 탭 -->
         <div class="sub-tabs">
-          <button class="sub-tab-btn" data-subtab="market">시세 계산기</button>
-          <button class="sub-tab-btn active" data-subtab="materials">재료 목록</button>
+          <button class="sub-tab-btn active" data-subtab="market">시세 계산기</button>
+          <button class="sub-tab-btn" data-subtab="materials">재료 목록</button>
           <button class="sub-tab-btn" data-subtab="steps">제작 순서</button>
         </div>
 
-        <!-- 화면 2 (시세 계산기 - 미구현 상태) -->
-        <div class="sub-panel" id="subpanel-market">
+        <!-- 화면 2: 시세 계산기 -->
+        <div class="sub-panel active" id="subpanel-market">
           <div class="market-card">
-            <div class="market-banner">🚧 미구현 · 추후 업데이트 예정</div>
-            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-              <strong id="marketItemName" style="font-size:1.1rem;">프리미엄 스마트폰</strong>
-              <div style="display:flex;align-items:center;gap:6px;">
-                <span style="font-size:0.86rem;color:var(--text-secondary);">현재 시세:</span>
-                <input type="number" value="130" style="width:74px;" disabled />
-                <span style="font-size:0.86rem;font-weight:700;">%</span>
+            <div class="market-head">
+              <h3>시세 계산기</h3>
+              <span class="market-submeta"><strong id="marketItemName">프리미엄 스마트폰</strong> · <span id="marketQtyMeta">0개</span></span>
+            </div>
+
+            <div class="market-checks">
+              <label class="market-check-row" for="marketUseBulk">
+                <input type="checkbox" id="marketUseBulk" checked />
+                <span>대량상점 이용</span>
+              </label>
+              <label class="market-check-row" for="marketUseTax">
+                <input type="checkbox" id="marketUseTax" checked />
+                <span>세율 계산</span>
+              </label>
+            </div>
+
+            <div class="market-form">
+              <div class="market-field-row">
+                <label class="market-field-label" for="marketUnitPrice">현재 시세 :</label>
+                <div class="market-input-group">
+                  <input type="number" id="marketUnitPrice" min="0" step="any" placeholder="0" />
+                  <span class="market-unit">원</span>
+                </div>
+                <span class="market-hint">개당 가격</span>
+              </div>
+
+              <div class="market-field-row" id="marketBonusRow">
+                <label class="market-field-label" for="marketBulkBonus">대량상점 판매가 보너스 :</label>
+                <div class="market-input-group">
+                  <input type="number" id="marketBulkBonus" class="bonus-input" min="0" step="any" value="130" />
+                  <span class="market-unit">%</span>
+                </div>
+                <span class="market-hint" id="marketBonusHint">×2.3배 적용</span>
+              </div>
+
+              <div class="market-field-row" id="marketTaxRow">
+                <label class="market-field-label" for="marketTaxRate">세율 :</label>
+                <div class="market-input-group">
+                  <input type="number" id="marketTaxRate" class="bonus-input" min="0" max="100" step="any" value="30" />
+                  <span class="market-unit">%</span>
+                </div>
+                <span class="market-hint" id="marketTaxHint">총 수익의 30% 차감</span>
               </div>
             </div>
-            <div class="market-grid">
-              <div class="market-stat" style="grid-column: 1 / -1;">
-                <div class="market-stat-label">총 수익 (목표 수량 기준)</div>
-                <div class="market-stat-val">계산 기능 준비 중</div>
+
+            <div class="market-result-section">
+              <div class="market-result-label">총 수익</div>
+              <div class="market-result-box">
+                <span class="market-result-val" id="marketTotalRevenue">0</span>
+                <span class="market-result-unit">원</span>
               </div>
-              <div class="market-stat">
-                <div class="market-stat-label">일반 판매</div>
-                <div class="market-stat-val">개당 XX / 총 XX</div>
-              </div>
-              <div class="market-stat">
-                <div class="market-stat-label">대량 상점</div>
-                <div class="market-stat-val">개당 XX / 총 XX</div>
-              </div>
+              <div class="market-breakdown" id="marketBreakdown">현재 시세를 입력하면 목표 수량 기준 총 수익이 계산됩니다.</div>
             </div>
           </div>
         </div>
 
         <!-- 화면 2-1: 재료 목록 -->
-        <div class="sub-panel active" id="subpanel-materials">
+        <div class="sub-panel" id="subpanel-materials">
           <div class="panel-card">
             <div class="panel-toolbar">
               <div class="progress-group">
@@ -1366,10 +1489,10 @@
 
         <div class="setting-group">
           <h3>글꼴 설정</h3>
-          <p class="setting-desc">기본 가독성 글꼴과 마인크래프트 인게임 스타일 픽셀 글꼴(Galmuri11)을 전환할 수 있습니다.</p>
+          <p class="setting-desc">픽셀 글꼴(Galmuri11)과 일반 글꼴을 전환할 수 있습니다.</p>
           <div style="display:flex;gap:8px;">
-            <button class="btn-sm" id="btnFontDefault">기본 글꼴</button>
-            <button class="btn-sm" id="btnFontPixel">인게임 픽셀 글꼴</button>
+            <button class="btn-sm" id="btnFontPixel">픽셀 글꼴</button>
+            <button class="btn-sm" id="btnFontDefault">일반 글꼴</button>
           </div>
         </div>
 
@@ -1408,12 +1531,14 @@
       <div class="modal-body">
         <div class="editor-row">
           <label style="font-size:0.85rem;font-weight:700;">설계도 이름</label>
-          <input type="text" id="edName" style="width:200px;" />
+          <input type="text" id="edName" list="itemNameSuggestions" style="width:200px;" />
           <label style="font-size:0.85rem;font-weight:700;">종류</label>
           <select id="edCategory">
+            <option value="입문 조합법">입문 조합법</option>
+            <option value="작물 비법서">작물 비법서</option>
             <option value="광물 설계도">광물 설계도</option>
-            <option value="농작물 설계도">농작물 설계도</option>
-            <option value="기타 설계도">기타 설계도</option>
+            <option value="의류 재단서">의류 재단서</option>
+            <option value="수산 가공서">수산 가공서</option>
           </select>
           <label style="font-size:0.85rem;font-weight:700;">1셋 기준</label>
           <select id="edStackSize">
@@ -1431,6 +1556,7 @@
           </div>
         </div>
 
+        <datalist id="itemNameSuggestions"></datalist>
         <div id="editorStagesList"></div>
       </div>
       <div class="modal-footer" style="justify-content:space-between;">
@@ -1449,8 +1575,1504 @@
   <div class="toast" id="toast"></div>
 
 <!-- 기본 프리셋 데이터 -->
-<script id="default-recipes-data" type="application/json" data-preset-version="0.3.0_20261223">
+<script id="default-recipes-data" type="application/json" data-preset-version="0.6.1_20261223">
 [
+  {
+    "id": "intro_potato_chips",
+    "name": "감자칩 봉지",
+    "category": "입문 조합법",
+    "finalStackSize": 64,
+    "stages": [
+      {
+        "label": "1차 공업품",
+        "outputName": "감자 슬라이스",
+        "outputQty": 4,
+        "ingredients": [
+          {
+            "name": "감자",
+            "qty": 3
+          },
+          {
+            "name": "토마토",
+            "qty": 3
+          },
+          {
+            "name": "비트",
+            "qty": 2
+          },
+          {
+            "name": "그릇",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "토마토",
+          "감자",
+          "토마토",
+          "비트",
+          "그릇",
+          "비트",
+          "토마토",
+          "감자",
+          "감자"
+        ]
+      },
+      {
+        "label": "2차 공업품",
+        "outputName": "튀긴 감자",
+        "outputQty": 5,
+        "ingredients": [
+          {
+            "name": "감자 슬라이스",
+            "qty": 6
+          },
+          {
+            "name": "약초",
+            "qty": 1
+          },
+          {
+            "name": "호박",
+            "qty": 1
+          },
+          {
+            "name": "석탄",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "감자 슬라이스",
+          "감자 슬라이스",
+          "감자 슬라이스",
+          "약초",
+          "호박",
+          "석탄",
+          "감자 슬라이스",
+          "감자 슬라이스",
+          "감자 슬라이스"
+        ]
+      },
+      {
+        "label": "완성품",
+        "outputName": "감자칩 봉지",
+        "outputQty": 1,
+        "ingredients": [
+          {
+            "name": "튀긴 감자",
+            "qty": 5
+          },
+          {
+            "name": "토마토",
+            "qty": 2
+          },
+          {
+            "name": "종이",
+            "qty": 2
+          }
+        ],
+        "pattern": [
+          "튀긴 감자",
+          "튀긴 감자",
+          "튀긴 감자",
+          "토마토",
+          "종이",
+          "종이",
+          "튀긴 감자",
+          "토마토",
+          "튀긴 감자"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "intro_carrot_jam",
+    "name": "당근 잼",
+    "category": "입문 조합법",
+    "finalStackSize": 64,
+    "stages": [
+      {
+        "label": "1차 공업품",
+        "outputName": "당근 퓌레",
+        "outputQty": 4,
+        "ingredients": [
+          {
+            "name": "당근",
+            "qty": 4
+          },
+          {
+            "name": "설탕",
+            "qty": 3
+          },
+          {
+            "name": "호박",
+            "qty": 1
+          },
+          {
+            "name": "토마토",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "당근",
+          "설탕",
+          "당근",
+          "설탕",
+          "호박",
+          "토마토",
+          "당근",
+          "설탕",
+          "당근"
+        ]
+      },
+      {
+        "label": "2차 공업품",
+        "outputName": "졸인 당근",
+        "outputQty": 7,
+        "ingredients": [
+          {
+            "name": "당근 퓌레",
+            "qty": 6
+          },
+          {
+            "name": "사과",
+            "qty": 2
+          },
+          {
+            "name": "석탄",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "당근 퓌레",
+          "당근 퓌레",
+          "당근 퓌레",
+          "사과",
+          "석탄",
+          "사과",
+          "당근 퓌레",
+          "당근 퓌레",
+          "당근 퓌레"
+        ]
+      },
+      {
+        "label": "완성품",
+        "outputName": "당근 잼",
+        "outputQty": 1,
+        "ingredients": [
+          {
+            "name": "졸인 당근",
+            "qty": 7
+          },
+          {
+            "name": "그릇",
+            "qty": 2
+          }
+        ],
+        "pattern": [
+          "졸인 당근",
+          "졸인 당근",
+          "졸인 당근",
+          "졸인 당근",
+          "그릇",
+          "그릇",
+          "졸인 당근",
+          "졸인 당근",
+          "졸인 당근"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "intro_gilded_lantern",
+    "name": "금장 랜턴",
+    "category": "입문 조합법",
+    "finalStackSize": 64,
+    "stages": [
+      {
+        "label": "1차 공업품",
+        "outputName": "철판",
+        "outputQty": 4,
+        "ingredients": [
+          {
+            "name": "철 주괴",
+            "qty": 3
+          },
+          {
+            "name": "석탄",
+            "qty": 3
+          },
+          {
+            "name": "다이아몬드",
+            "qty": 2
+          },
+          {
+            "name": "금 주괴",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "석탄",
+          "철 주괴",
+          "석탄",
+          "다이아몬드",
+          "금 주괴",
+          "다이아몬드",
+          "석탄",
+          "철 주괴",
+          "철 주괴"
+        ]
+      },
+      {
+        "label": "2차 공업품",
+        "outputName": "랜턴 틀",
+        "outputQty": 2,
+        "ingredients": [
+          {
+            "name": "철판",
+            "qty": 4
+          },
+          {
+            "name": "금 조각",
+            "qty": 4
+          },
+          {
+            "name": "횃불",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "철판",
+          "금 조각",
+          "철판",
+          "금 조각",
+          "횃불",
+          "금 조각",
+          "철판",
+          "금 조각",
+          "철판"
+        ]
+      },
+      {
+        "label": "완성품",
+        "outputName": "금장 랜턴",
+        "outputQty": 1,
+        "ingredients": [
+          {
+            "name": "랜턴 틀",
+            "qty": 6
+          },
+          {
+            "name": "에메랄드",
+            "qty": 1
+          },
+          {
+            "name": "철 주괴",
+            "qty": 1
+          },
+          {
+            "name": "금 주괴",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "랜턴 틀",
+          "랜턴 틀",
+          "랜턴 틀",
+          "에메랄드",
+          "철 주괴",
+          "금 주괴",
+          "랜턴 틀",
+          "랜턴 틀",
+          "랜턴 틀"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "intro_lapis_brooch",
+    "name": "청금석 브로치",
+    "category": "입문 조합법",
+    "finalStackSize": 64,
+    "stages": [
+      {
+        "label": "1차 공업품",
+        "outputName": "청금석 가루",
+        "outputQty": 4,
+        "ingredients": [
+          {
+            "name": "금 주괴",
+            "qty": 3
+          },
+          {
+            "name": "청금석",
+            "qty": 3
+          },
+          {
+            "name": "석탄",
+            "qty": 2
+          },
+          {
+            "name": "다이아몬드",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "금 주괴",
+          "청금석",
+          "금 주괴",
+          "석탄",
+          "다이아몬드",
+          "석탄",
+          "금 주괴",
+          "청금석",
+          "청금석"
+        ]
+      },
+      {
+        "label": "2차 공업품",
+        "outputName": "금테 장식",
+        "outputQty": 2,
+        "ingredients": [
+          {
+            "name": "청금석 가루",
+            "qty": 4
+          },
+          {
+            "name": "금 조각",
+            "qty": 4
+          },
+          {
+            "name": "에메랄드",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "청금석 가루",
+          "금 조각",
+          "청금석 가루",
+          "금 조각",
+          "에메랄드",
+          "금 조각",
+          "청금석 가루",
+          "금 조각",
+          "청금석 가루"
+        ]
+      },
+      {
+        "label": "완성품",
+        "outputName": "청금석 브로치",
+        "outputQty": 1,
+        "ingredients": [
+          {
+            "name": "금테 장식",
+            "qty": 6
+          },
+          {
+            "name": "금 주괴",
+            "qty": 2
+          },
+          {
+            "name": "청금석",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "금테 장식",
+          "금테 장식",
+          "금테 장식",
+          "금 주괴",
+          "청금석",
+          "금 주괴",
+          "금테 장식",
+          "금테 장식",
+          "금테 장식"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "intro_cotton_hanky",
+    "name": "면 손수건",
+    "category": "입문 조합법",
+    "finalStackSize": 64,
+    "stages": [
+      {
+        "label": "1차 공업품",
+        "outputName": "면실",
+        "outputQty": 4,
+        "ingredients": [
+          {
+            "name": "목화",
+            "qty": 5
+          },
+          {
+            "name": "대나무",
+            "qty": 4
+          }
+        ],
+        "pattern": [
+          "목화",
+          "목화",
+          "목화",
+          "대나무",
+          "대나무",
+          "대나무",
+          "목화",
+          "대나무",
+          "목화"
+        ]
+      },
+      {
+        "label": "2차 공업품",
+        "outputName": "면 원단",
+        "outputQty": 6,
+        "ingredients": [
+          {
+            "name": "면실",
+            "qty": 6
+          },
+          {
+            "name": "루비꽃",
+            "qty": 3
+          }
+        ],
+        "pattern": [
+          "면실",
+          "면실",
+          "면실",
+          "루비꽃",
+          "루비꽃",
+          "루비꽃",
+          "면실",
+          "면실",
+          "면실"
+        ]
+      },
+      {
+        "label": "완성품",
+        "outputName": "면 손수건",
+        "outputQty": 1,
+        "ingredients": [
+          {
+            "name": "면 원단",
+            "qty": 6
+          },
+          {
+            "name": "루비꽃",
+            "qty": 2
+          },
+          {
+            "name": "금 조각",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "면 원단",
+          "면 원단",
+          "면 원단",
+          "루비꽃",
+          "금 조각",
+          "루비꽃",
+          "면 원단",
+          "면 원단",
+          "면 원단"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "intro_wool_muffler",
+    "name": "털실 목도리",
+    "category": "입문 조합법",
+    "finalStackSize": 64,
+    "stages": [
+      {
+        "label": "1차 공업품",
+        "outputName": "털실",
+        "outputQty": 4,
+        "ingredients": [
+          {
+            "name": "하얀색 양털",
+            "qty": 8
+          },
+          {
+            "name": "목화",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "하얀색 양털",
+          "하얀색 양털",
+          "하얀색 양털",
+          "하얀색 양털",
+          "목화",
+          "하얀색 양털",
+          "하얀색 양털",
+          "하얀색 양털",
+          "하얀색 양털"
+        ]
+      },
+      {
+        "label": "2차 공업품",
+        "outputName": "뜨개 원단",
+        "outputQty": 6,
+        "ingredients": [
+          {
+            "name": "털실",
+            "qty": 6
+          },
+          {
+            "name": "코코아 콩",
+            "qty": 3
+          }
+        ],
+        "pattern": [
+          "털실",
+          "털실",
+          "털실",
+          "코코아 콩",
+          "코코아 콩",
+          "코코아 콩",
+          "털실",
+          "털실",
+          "털실"
+        ]
+      },
+      {
+        "label": "완성품",
+        "outputName": "털실 목도리",
+        "outputQty": 1,
+        "ingredients": [
+          {
+            "name": "뜨개 원단",
+            "qty": 6
+          },
+          {
+            "name": "달콤한 열매",
+            "qty": 2
+          },
+          {
+            "name": "철 조각",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "뜨개 원단",
+          "뜨개 원단",
+          "뜨개 원단",
+          "달콤한 열매",
+          "철 조각",
+          "달콤한 열매",
+          "뜨개 원단",
+          "뜨개 원단",
+          "뜨개 원단"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "intro_fishcake_skewer",
+    "name": "어묵꼬치",
+    "category": "입문 조합법",
+    "finalStackSize": 64,
+    "stages": [
+      {
+        "label": "1차 공업품",
+        "outputName": "어육 반죽",
+        "outputQty": 4,
+        "ingredients": [
+          {
+            "name": "감자",
+            "qty": 5
+          },
+          {
+            "name": "밀",
+            "qty": 2
+          },
+          {
+            "name": "갈린 물고기",
+            "qty": 1
+          },
+          {
+            "name": "달걀",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "감자",
+          "갈린 물고기",
+          "감자",
+          "밀",
+          "달걀",
+          "밀",
+          "감자",
+          "감자",
+          "감자"
+        ]
+      },
+      {
+        "label": "2차 공업품",
+        "outputName": "어묵",
+        "outputQty": 6,
+        "ingredients": [
+          {
+            "name": "어육 반죽",
+            "qty": 6
+          },
+          {
+            "name": "양배추",
+            "qty": 2
+          },
+          {
+            "name": "석탄",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "어육 반죽",
+          "어육 반죽",
+          "어육 반죽",
+          "양배추",
+          "석탄",
+          "양배추",
+          "어육 반죽",
+          "어육 반죽",
+          "어육 반죽"
+        ]
+      },
+      {
+        "label": "완성품",
+        "outputName": "어묵꼬치",
+        "outputQty": 1,
+        "ingredients": [
+          {
+            "name": "어묵",
+            "qty": 6
+          },
+          {
+            "name": "막대기",
+            "qty": 2
+          },
+          {
+            "name": "갈린 물고기",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "어묵",
+          "어묵",
+          "어묵",
+          "막대기",
+          "갈린 물고기",
+          "막대기",
+          "어묵",
+          "어묵",
+          "어묵"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "intro_canned_fish",
+    "name": "생선 통조림",
+    "category": "입문 조합법",
+    "finalStackSize": 64,
+    "stages": [
+      {
+        "label": "1차 공업품",
+        "outputName": "손질한 생선",
+        "outputQty": 4,
+        "ingredients": [
+          {
+            "name": "토마토",
+            "qty": 5
+          },
+          {
+            "name": "약초",
+            "qty": 2
+          },
+          {
+            "name": "갈린 물고기",
+            "qty": 1
+          },
+          {
+            "name": "그릇",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "토마토",
+          "갈린 물고기",
+          "토마토",
+          "약초",
+          "그릇",
+          "약초",
+          "토마토",
+          "토마토",
+          "토마토"
+        ]
+      },
+      {
+        "label": "2차 공업품",
+        "outputName": "통조림 속",
+        "outputQty": 6,
+        "ingredients": [
+          {
+            "name": "손질한 생선",
+            "qty": 6
+          },
+          {
+            "name": "옥수수",
+            "qty": 2
+          },
+          {
+            "name": "석탄",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "손질한 생선",
+          "손질한 생선",
+          "손질한 생선",
+          "옥수수",
+          "석탄",
+          "옥수수",
+          "손질한 생선",
+          "손질한 생선",
+          "손질한 생선"
+        ]
+      },
+      {
+        "label": "완성품",
+        "outputName": "생선 통조림",
+        "outputQty": 1,
+        "ingredients": [
+          {
+            "name": "통조림 속",
+            "qty": 6
+          },
+          {
+            "name": "철 조각",
+            "qty": 2
+          },
+          {
+            "name": "갈린 물고기",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "통조림 속",
+          "통조림 속",
+          "통조림 속",
+          "철 조각",
+          "갈린 물고기",
+          "철 조각",
+          "통조림 속",
+          "통조림 속",
+          "통조림 속"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "crop_single_malt_whiskey",
+    "name": "싱글몰트 위스키",
+    "category": "작물 비법서",
+    "finalStackSize": 64,
+    "stages": [
+      {
+        "label": "1차 공업품",
+        "outputName": "맥아",
+        "outputQty": 3,
+        "ingredients": [
+          {
+            "name": "밀",
+            "qty": 4
+          },
+          {
+            "name": "뼛가루",
+            "qty": 3
+          },
+          {
+            "name": "대나무",
+            "qty": 1
+          },
+          {
+            "name": "옥수수",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "밀",
+          "뼛가루",
+          "밀",
+          "뼛가루",
+          "대나무",
+          "옥수수",
+          "밀",
+          "뼛가루",
+          "밀"
+        ]
+      },
+      {
+        "label": "2차 공업품",
+        "outputName": "워시 원액",
+        "outputQty": 2,
+        "ingredients": [
+          {
+            "name": "맥아",
+            "qty": 4
+          },
+          {
+            "name": "네더 사마귀",
+            "qty": 3
+          },
+          {
+            "name": "설탕",
+            "qty": 1
+          },
+          {
+            "name": "옥수수",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "맥아",
+          "네더 사마귀",
+          "맥아",
+          "네더 사마귀",
+          "설탕",
+          "옥수수",
+          "맥아",
+          "네더 사마귀",
+          "맥아"
+        ]
+      },
+      {
+        "label": "3차 공업품",
+        "outputName": "증류 원주",
+        "outputQty": 3,
+        "ingredients": [
+          {
+            "name": "석탄",
+            "qty": 4
+          },
+          {
+            "name": "워시 원액",
+            "qty": 3
+          },
+          {
+            "name": "철 주괴",
+            "qty": 1
+          },
+          {
+            "name": "유리병",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "석탄",
+          "워시 원액",
+          "석탄",
+          "워시 원액",
+          "철 주괴",
+          "유리병",
+          "석탄",
+          "워시 원액",
+          "석탄"
+        ]
+      },
+      {
+        "label": "완성품",
+        "outputName": "싱글몰트 위스키",
+        "outputQty": 1,
+        "ingredients": [
+          {
+            "name": "참나무 판자",
+            "qty": 4
+          },
+          {
+            "name": "증류 원주",
+            "qty": 3
+          },
+          {
+            "name": "금 조각",
+            "qty": 1
+          },
+          {
+            "name": "유리병",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "참나무 판자",
+          "증류 원주",
+          "참나무 판자",
+          "증류 원주",
+          "금 조각",
+          "유리병",
+          "참나무 판자",
+          "증류 원주",
+          "참나무 판자"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "crop_vintage_wine",
+    "name": "빈티지 와인",
+    "category": "작물 비법서",
+    "finalStackSize": 64,
+    "stages": [
+      {
+        "label": "1차 공업품",
+        "outputName": "과즙",
+        "outputQty": 3,
+        "ingredients": [
+          {
+            "name": "딸기",
+            "qty": 3
+          },
+          {
+            "name": "달콤한 열매",
+            "qty": 3
+          },
+          {
+            "name": "파인애플",
+            "qty": 2
+          },
+          {
+            "name": "사과",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "딸기",
+          "달콤한 열매",
+          "딸기",
+          "파인애플",
+          "사과",
+          "파인애플",
+          "딸기",
+          "달콤한 열매",
+          "달콤한 열매"
+        ]
+      },
+      {
+        "label": "2차 공업품",
+        "outputName": "발효 원주",
+        "outputQty": 2,
+        "ingredients": [
+          {
+            "name": "과즙",
+            "qty": 4
+          },
+          {
+            "name": "수박",
+            "qty": 4
+          },
+          {
+            "name": "달콤한 열매",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "과즙",
+          "수박",
+          "과즙",
+          "수박",
+          "달콤한 열매",
+          "수박",
+          "과즙",
+          "수박",
+          "과즙"
+        ]
+      },
+      {
+        "label": "3차 공업품",
+        "outputName": "오크 숙성주",
+        "outputQty": 2,
+        "ingredients": [
+          {
+            "name": "참나무 판자",
+            "qty": 4
+          },
+          {
+            "name": "발효 원주",
+            "qty": 2
+          },
+          {
+            "name": "참나무 원목",
+            "qty": 2
+          },
+          {
+            "name": "막대기",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "참나무 판자",
+          "발효 원주",
+          "참나무 판자",
+          "참나무 원목",
+          "막대기",
+          "참나무 원목",
+          "참나무 판자",
+          "발효 원주",
+          "참나무 판자"
+        ]
+      },
+      {
+        "label": "완성품",
+        "outputName": "빈티지 와인",
+        "outputQty": 1,
+        "ingredients": [
+          {
+            "name": "유리병",
+            "qty": 4
+          },
+          {
+            "name": "오크 숙성주",
+            "qty": 2
+          },
+          {
+            "name": "사과",
+            "qty": 2
+          },
+          {
+            "name": "금 조각",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "유리병",
+          "오크 숙성주",
+          "유리병",
+          "사과",
+          "금 조각",
+          "사과",
+          "유리병",
+          "오크 숙성주",
+          "유리병"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "crop_luxury_choc",
+    "name": "다크 명품 초콜릿",
+    "category": "작물 비법서",
+    "finalStackSize": 64,
+    "stages": [
+      {
+        "label": "1차 공업품",
+        "outputName": "카카오 매스",
+        "outputQty": 3,
+        "ingredients": [
+          {
+            "name": "약초",
+            "qty": 3
+          },
+          {
+            "name": "코코아 콩",
+            "qty": 3
+          },
+          {
+            "name": "달걀",
+            "qty": 2
+          },
+          {
+            "name": "대나무",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "약초",
+          "코코아 콩",
+          "약초",
+          "달걀",
+          "대나무",
+          "달걀",
+          "약초",
+          "코코아 콩",
+          "코코아 콩"
+        ]
+      },
+      {
+        "label": "2차 공업품",
+        "outputName": "카카오 버터 반죽",
+        "outputQty": 2,
+        "ingredients": [
+          {
+            "name": "카카오 매스",
+            "qty": 4
+          },
+          {
+            "name": "우유병",
+            "qty": 3
+          },
+          {
+            "name": "달걀",
+            "qty": 2
+          }
+        ],
+        "pattern": [
+          "카카오 매스",
+          "우유병",
+          "카카오 매스",
+          "우유병",
+          "달걀",
+          "달걀",
+          "카카오 매스",
+          "우유병",
+          "카카오 매스"
+        ]
+      },
+      {
+        "label": "3차 공업품",
+        "outputName": "템퍼링 초콜릿",
+        "outputQty": 3,
+        "ingredients": [
+          {
+            "name": "카카오 버터 반죽",
+            "qty": 3
+          },
+          {
+            "name": "딸기",
+            "qty": 2
+          },
+          {
+            "name": "우유병",
+            "qty": 2
+          },
+          {
+            "name": "코코아 콩",
+            "qty": 2
+          }
+        ],
+        "pattern": [
+          "카카오 버터 반죽",
+          "딸기",
+          "카카오 버터 반죽",
+          "우유병",
+          "코코아 콩",
+          "코코아 콩",
+          "카카오 버터 반죽",
+          "우유병",
+          "딸기"
+        ]
+      },
+      {
+        "label": "완성품",
+        "outputName": "다크 명품 초콜릿",
+        "outputQty": 1,
+        "ingredients": [
+          {
+            "name": "종이",
+            "qty": 4
+          },
+          {
+            "name": "템퍼링 초콜릿",
+            "qty": 3
+          },
+          {
+            "name": "금 조각",
+            "qty": 1
+          },
+          {
+            "name": "약초",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "종이",
+          "템퍼링 초콜릿",
+          "종이",
+          "템퍼링 초콜릿",
+          "금 조각",
+          "약초",
+          "종이",
+          "템퍼링 초콜릿",
+          "종이"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "crop_premium_vodka",
+    "name": "프리미엄 보드카",
+    "category": "작물 비법서",
+    "finalStackSize": 64,
+    "stages": [
+      {
+        "label": "1차 공업품",
+        "outputName": "감자 매시",
+        "outputQty": 3,
+        "ingredients": [
+          {
+            "name": "감자",
+            "qty": 3
+          },
+          {
+            "name": "양배추",
+            "qty": 2
+          },
+          {
+            "name": "옥수수",
+            "qty": 2
+          },
+          {
+            "name": "비트",
+            "qty": 2
+          }
+        ],
+        "pattern": [
+          "감자",
+          "양배추",
+          "감자",
+          "옥수수",
+          "비트",
+          "비트",
+          "감자",
+          "옥수수",
+          "양배추"
+        ]
+      },
+      {
+        "label": "2차 공업품",
+        "outputName": "발효 원액",
+        "outputQty": 2,
+        "ingredients": [
+          {
+            "name": "감자 매시",
+            "qty": 4
+          },
+          {
+            "name": "호박",
+            "qty": 3
+          },
+          {
+            "name": "네더 사마귀",
+            "qty": 2
+          }
+        ],
+        "pattern": [
+          "감자 매시",
+          "호박",
+          "감자 매시",
+          "호박",
+          "네더 사마귀",
+          "네더 사마귀",
+          "감자 매시",
+          "호박",
+          "감자 매시"
+        ]
+      },
+      {
+        "label": "3차 공업품",
+        "outputName": "증류 스피릿",
+        "outputQty": 3,
+        "ingredients": [
+          {
+            "name": "석탄",
+            "qty": 4
+          },
+          {
+            "name": "발효 원액",
+            "qty": 3
+          },
+          {
+            "name": "철 주괴",
+            "qty": 1
+          },
+          {
+            "name": "유리병",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "석탄",
+          "발효 원액",
+          "석탄",
+          "발효 원액",
+          "철 주괴",
+          "유리병",
+          "석탄",
+          "발효 원액",
+          "석탄"
+        ]
+      },
+      {
+        "label": "완성품",
+        "outputName": "프리미엄 보드카",
+        "outputQty": 1,
+        "ingredients": [
+          {
+            "name": "유리병",
+            "qty": 4
+          },
+          {
+            "name": "증류 스피릿",
+            "qty": 3
+          },
+          {
+            "name": "청금석",
+            "qty": 1
+          },
+          {
+            "name": "금 조각",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "유리병",
+          "증류 스피릿",
+          "유리병",
+          "증류 스피릿",
+          "청금석",
+          "금 조각",
+          "유리병",
+          "증류 스피릿",
+          "유리병"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "crop_coldpress_juice",
+    "name": "콜드프레스 주스",
+    "category": "작물 비법서",
+    "finalStackSize": 64,
+    "stages": [
+      {
+        "label": "1차 공업품",
+        "outputName": "세척 선별 채소",
+        "outputQty": 3,
+        "ingredients": [
+          {
+            "name": "양배추",
+            "qty": 4
+          },
+          {
+            "name": "수박",
+            "qty": 3
+          },
+          {
+            "name": "사과",
+            "qty": 2
+          }
+        ],
+        "pattern": [
+          "양배추",
+          "수박",
+          "양배추",
+          "수박",
+          "사과",
+          "사과",
+          "양배추",
+          "수박",
+          "양배추"
+        ]
+      },
+      {
+        "label": "2차 공업품",
+        "outputName": "생즙 원액",
+        "outputQty": 2,
+        "ingredients": [
+          {
+            "name": "세척 선별 채소",
+            "qty": 4
+          },
+          {
+            "name": "수박",
+            "qty": 3
+          },
+          {
+            "name": "파인애플",
+            "qty": 2
+          }
+        ],
+        "pattern": [
+          "세척 선별 채소",
+          "파인애플",
+          "세척 선별 채소",
+          "수박",
+          "수박",
+          "수박",
+          "세척 선별 채소",
+          "파인애플",
+          "세척 선별 채소"
+        ]
+      },
+      {
+        "label": "3차 공업품",
+        "outputName": "블렌딩 농축액",
+        "outputQty": 2,
+        "ingredients": [
+          {
+            "name": "달콤한 열매",
+            "qty": 4
+          },
+          {
+            "name": "딸기",
+            "qty": 2
+          },
+          {
+            "name": "생즙 원액",
+            "qty": 2
+          },
+          {
+            "name": "파인애플",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "달콤한 열매",
+          "딸기",
+          "달콤한 열매",
+          "생즙 원액",
+          "파인애플",
+          "생즙 원액",
+          "달콤한 열매",
+          "딸기",
+          "달콤한 열매"
+        ]
+      },
+      {
+        "label": "완성품",
+        "outputName": "콜드프레스 주스",
+        "outputQty": 1,
+        "ingredients": [
+          {
+            "name": "종이",
+            "qty": 4
+          },
+          {
+            "name": "블렌딩 농축액",
+            "qty": 2
+          },
+          {
+            "name": "유리병",
+            "qty": 2
+          },
+          {
+            "name": "파인애플",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "종이",
+          "유리병",
+          "종이",
+          "블렌딩 농축액",
+          "파인애플",
+          "블렌딩 농축액",
+          "종이",
+          "유리병",
+          "종이"
+        ]
+      }
+    ]
+  },
   {
     "id": "premium_smartphone",
     "name": "프리미엄 스마트폰",
@@ -1475,13 +3097,24 @@
             "qty": 2
           },
           {
-            "name": "철",
+            "name": "철 주괴",
             "qty": 2
           },
           {
             "name": "석탄",
             "qty": 1
           }
+        ],
+        "pattern": [
+          "크리스탈",
+          "유리판",
+          "크리스탈",
+          "철 주괴",
+          "석탄",
+          "철 주괴",
+          "에메랄드",
+          "유리판",
+          "에메랄드"
         ]
       },
       {
@@ -1505,6 +3138,17 @@
             "name": "석탄",
             "qty": 1
           }
+        ],
+        "pattern": [
+          "실리콘 웨이퍼",
+          "플라스틱",
+          "실리콘 웨이퍼",
+          "금 조각",
+          "석탄",
+          "금 조각",
+          "실리콘 웨이퍼",
+          "플라스틱",
+          "실리콘 웨이퍼"
         ]
       },
       {
@@ -1529,9 +3173,20 @@
             "qty": 1
           },
           {
-            "name": "금",
+            "name": "금 주괴",
             "qty": 1
           }
+        ],
+        "pattern": [
+          "플라스틱",
+          "반도체 칩",
+          "플라스틱",
+          "다이아몬드",
+          "청금석",
+          "금 주괴",
+          "플라스틱",
+          "반도체 칩",
+          "플라스틱"
         ]
       },
       {
@@ -1556,13 +3211,24 @@
             "qty": 1
           },
           {
-            "name": "금",
+            "name": "금 주괴",
             "qty": 2
           },
           {
             "name": "유리판",
             "qty": 1
           }
+        ],
+        "pattern": [
+          "플라스틱",
+          "금 주괴",
+          "플라스틱",
+          "에메랄드",
+          "청금석",
+          "유리판",
+          "플라스틱",
+          "메인보드 조립",
+          "금 주괴"
         ]
       }
     ]
@@ -1594,6 +3260,17 @@
             "name": "청금석",
             "qty": 1
           }
+        ],
+        "pattern": [
+          "다이아몬드",
+          "크리스탈",
+          "다이아몬드",
+          "에메랄드",
+          "청금석",
+          "에메랄드",
+          "다이아몬드",
+          "크리스탈",
+          "다이아몬드"
         ]
       },
       {
@@ -1625,6 +3302,17 @@
             "name": "철 주괴",
             "qty": 1
           }
+        ],
+        "pattern": [
+          "정선 다이아",
+          "크리스탈",
+          "정선 다이아",
+          "금 조각",
+          "청금석",
+          "철 주괴",
+          "정선 다이아",
+          "다이아몬드",
+          "정선 다이아"
         ]
       },
       {
@@ -1652,6 +3340,17 @@
             "name": "철 주괴",
             "qty": 1
           }
+        ],
+        "pattern": [
+          "다이아몬드",
+          "브릴리언트 컷",
+          "다이아몬드",
+          "금 조각",
+          "철 주괴",
+          "크리스탈",
+          "다이아몬드",
+          "금 조각",
+          "브릴리언트 컷"
         ]
       },
       {
@@ -1683,6 +3382,17 @@
             "name": "크리스탈",
             "qty": 1
           }
+        ],
+        "pattern": [
+          "다이아몬드",
+          "금 조각",
+          "다이아몬드",
+          "세팅 세공",
+          "청금석",
+          "크리스탈",
+          "금 주괴",
+          "금 조각",
+          "금 주괴"
         ]
       }
     ]
@@ -1714,6 +3424,17 @@
             "name": "석탄",
             "qty": 2
           }
+        ],
+        "pattern": [
+          "크리스탈",
+          "에메랄드",
+          "크리스탈",
+          "석탄",
+          "플라스틱",
+          "석탄",
+          "크리스탈",
+          "에메랄드",
+          "에메랄드"
         ]
       },
       {
@@ -1737,6 +3458,17 @@
             "name": "에메랄드",
             "qty": 1
           }
+        ],
+        "pattern": [
+          "리튬 셀",
+          "플라스틱",
+          "리튬 셀",
+          "철 주괴",
+          "에메랄드",
+          "철 주괴",
+          "리튬 셀",
+          "플라스틱",
+          "리튬 셀"
         ]
       },
       {
@@ -1764,6 +3496,17 @@
             "name": "청금석",
             "qty": 1
           }
+        ],
+        "pattern": [
+          "배터리 팩",
+          "에메랄드",
+          "배터리 팩",
+          "철 주괴",
+          "청금석",
+          "철 주괴",
+          "석탄",
+          "에메랄드",
+          "석탄"
         ]
       },
       {
@@ -1799,6 +3542,17 @@
             "name": "크리스탈",
             "qty": 1
           }
+        ],
+        "pattern": [
+          "섀시-구동부",
+          "배터리 팩",
+          "섀시-구동부",
+          "에메랄드",
+          "청금석",
+          "철 주괴",
+          "유리판",
+          "크리스탈",
+          "유리판"
         ]
       }
     ]
@@ -1830,6 +3584,17 @@
             "name": "크리스탈",
             "qty": 1
           }
+        ],
+        "pattern": [
+          "금 조각",
+          "금 주괴",
+          "금 조각",
+          "철 주괴",
+          "크리스탈",
+          "철 주괴",
+          "금 조각",
+          "금 주괴",
+          "금 조각"
         ]
       },
       {
@@ -1853,6 +3618,17 @@
             "name": "크리스탈",
             "qty": 1
           }
+        ],
+        "pattern": [
+          "철 조각",
+          "석탄",
+          "철 조각",
+          "철 주괴",
+          "크리스탈",
+          "철 주괴",
+          "철 조각",
+          "석탄",
+          "철 조각"
         ]
       },
       {
@@ -1880,6 +3656,17 @@
             "name": "금 조각",
             "qty": 2
           }
+        ],
+        "pattern": [
+          "무브먼트 기어",
+          "금 조각",
+          "무브먼트 기어",
+          "청금석",
+          "석탄",
+          "금 케이스",
+          "무브먼트 기어",
+          "청금석",
+          "금 조각"
         ]
       },
       {
@@ -1911,13 +3698,24 @@
             "name": "유리판",
             "qty": 1
           }
+        ],
+        "pattern": [
+          "가죽",
+          "조립 무브먼트",
+          "가죽",
+          "다이아몬드",
+          "철 주괴",
+          "유리판",
+          "가죽",
+          "석탄",
+          "가죽"
         ]
       }
     ]
   },
   {
     "id": "recipe_1797937707126",
-    "name": "AI 반도체",
+    "name": "AI 반도체 서버",
     "category": "광물 설계도",
     "finalStackSize": 64,
     "stages": [
@@ -1946,6 +3744,17 @@
             "name": "플라스틱",
             "qty": 1
           }
+        ],
+        "pattern": [
+          "크리스탈",
+          "유리판",
+          "크리스탈",
+          "청금석",
+          "금 주괴",
+          "플라스틱",
+          "크리스탈",
+          "청금석",
+          "유리판"
         ]
       },
       {
@@ -1969,6 +3778,17 @@
             "name": "금 주괴",
             "qty": 1
           }
+        ],
+        "pattern": [
+          "고순도 웨이퍼",
+          "플라스틱",
+          "고순도 웨이퍼",
+          "다이아몬드",
+          "금 주괴",
+          "다이아몬드",
+          "고순도 웨이퍼",
+          "플라스틱",
+          "고순도 웨이퍼"
         ]
       },
       {
@@ -1996,10 +3816,21 @@
             "name": "청금석",
             "qty": 1
           }
+        ],
+        "pattern": [
+          "고집적 AI 칩",
+          "다이아몬드",
+          "고집적 AI 칩",
+          "에메랄드",
+          "청금석",
+          "에메랄드",
+          "플라스틱",
+          "다이아몬드",
+          "플라스틱"
         ]
       },
       {
-        "label": "4차 공업품",
+        "label": "완성품",
         "outputName": "AI 반도체 서버",
         "outputQty": 1,
         "ingredients": [
@@ -2023,6 +3854,1417 @@
             "name": "금 주괴",
             "qty": 1
           }
+        ],
+        "pattern": [
+          "GPU 보드",
+          "철 주괴",
+          "GPU 보드",
+          "청금석",
+          "금 주괴",
+          "청금석",
+          "다이아몬드",
+          "철 주괴",
+          "다이아몬드"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cloth_graphic_tshirt",
+    "name": "그래픽 티셔츠",
+    "category": "의류 재단서",
+    "finalStackSize": 64,
+    "stages": [
+      {
+        "label": "1차 공업품",
+        "outputName": "코마사",
+        "outputQty": 3,
+        "ingredients": [
+          {
+            "name": "옥수수",
+            "qty": 3
+          },
+          {
+            "name": "목화",
+            "qty": 3
+          },
+          {
+            "name": "뼛가루",
+            "qty": 3
+          }
+        ],
+        "pattern": [
+          "옥수수",
+          "목화",
+          "옥수수",
+          "뼛가루",
+          "뼛가루",
+          "뼛가루",
+          "옥수수",
+          "목화",
+          "목화"
+        ]
+      },
+      {
+        "label": "2차 공업품",
+        "outputName": "저지 원단",
+        "outputQty": 4,
+        "ingredients": [
+          {
+            "name": "코마사",
+            "qty": 5
+          },
+          {
+            "name": "수박",
+            "qty": 3
+          },
+          {
+            "name": "대나무",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "코마사",
+          "코마사",
+          "코마사",
+          "수박",
+          "대나무",
+          "수박",
+          "코마사",
+          "수박",
+          "코마사"
+        ]
+      },
+      {
+        "label": "3차 공업품",
+        "outputName": "프린트 원단",
+        "outputQty": 5,
+        "ingredients": [
+          {
+            "name": "저지 원단",
+            "qty": 4
+          },
+          {
+            "name": "호박",
+            "qty": 3
+          },
+          {
+            "name": "종이",
+            "qty": 1
+          },
+          {
+            "name": "코코아 콩",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "저지 원단",
+          "호박",
+          "저지 원단",
+          "호박",
+          "종이",
+          "코코아 콩",
+          "저지 원단",
+          "호박",
+          "저지 원단"
+        ]
+      },
+      {
+        "label": "완성품",
+        "outputName": "그래픽 티셔츠",
+        "outputQty": 1,
+        "ingredients": [
+          {
+            "name": "프린트 원단",
+            "qty": 5
+          },
+          {
+            "name": "루비꽃",
+            "qty": 2
+          },
+          {
+            "name": "종이",
+            "qty": 1
+          },
+          {
+            "name": "금 조각",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "프린트 원단",
+          "프린트 원단",
+          "프린트 원단",
+          "루비꽃",
+          "종이",
+          "금 조각",
+          "프린트 원단",
+          "루비꽃",
+          "프린트 원단"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cloth_vintage_jeans",
+    "name": "빈티지 청바지",
+    "category": "의류 재단서",
+    "finalStackSize": 64,
+    "stages": [
+      {
+        "label": "1차 공업품",
+        "outputName": "인디고 실",
+        "outputQty": 3,
+        "ingredients": [
+          {
+            "name": "인디고풀",
+            "qty": 4
+          },
+          {
+            "name": "비트",
+            "qty": 4
+          },
+          {
+            "name": "석탄",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "인디고풀",
+          "비트",
+          "인디고풀",
+          "비트",
+          "석탄",
+          "비트",
+          "인디고풀",
+          "비트",
+          "인디고풀"
+        ]
+      },
+      {
+        "label": "2차 공업품",
+        "outputName": "데님 원단",
+        "outputQty": 5,
+        "ingredients": [
+          {
+            "name": "인디고 실",
+            "qty": 5
+          },
+          {
+            "name": "인디고풀",
+            "qty": 2
+          },
+          {
+            "name": "대나무",
+            "qty": 2
+          }
+        ],
+        "pattern": [
+          "인디고 실",
+          "인디고 실",
+          "인디고 실",
+          "인디고풀",
+          "대나무",
+          "대나무",
+          "인디고 실",
+          "인디고풀",
+          "인디고 실"
+        ]
+      },
+      {
+        "label": "3차 공업품",
+        "outputName": "재단한 바지",
+        "outputQty": 4,
+        "ingredients": [
+          {
+            "name": "데님 원단",
+            "qty": 5
+          },
+          {
+            "name": "철 조각",
+            "qty": 2
+          },
+          {
+            "name": "종이",
+            "qty": 1
+          },
+          {
+            "name": "가죽",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "데님 원단",
+          "데님 원단",
+          "데님 원단",
+          "철 조각",
+          "종이",
+          "가죽",
+          "데님 원단",
+          "철 조각",
+          "데님 원단"
+        ]
+      },
+      {
+        "label": "완성품",
+        "outputName": "빈티지 청바지",
+        "outputQty": 1,
+        "ingredients": [
+          {
+            "name": "재단한 바지",
+            "qty": 4
+          },
+          {
+            "name": "인디고 실",
+            "qty": 2
+          },
+          {
+            "name": "뼛가루",
+            "qty": 2
+          },
+          {
+            "name": "금 조각",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "재단한 바지",
+          "인디고 실",
+          "재단한 바지",
+          "뼛가루",
+          "금 조각",
+          "뼛가루",
+          "재단한 바지",
+          "인디고 실",
+          "재단한 바지"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cloth_linen_shirt",
+    "name": "리넨 셔츠",
+    "category": "의류 재단서",
+    "finalStackSize": 64,
+    "stages": [
+      {
+        "label": "1차 공업품",
+        "outputName": "리넨 실",
+        "outputQty": 3,
+        "ingredients": [
+          {
+            "name": "약초",
+            "qty": 4
+          },
+          {
+            "name": "린넨초",
+            "qty": 4
+          },
+          {
+            "name": "뼛가루",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "약초",
+          "린넨초",
+          "약초",
+          "린넨초",
+          "뼛가루",
+          "린넨초",
+          "약초",
+          "린넨초",
+          "약초"
+        ]
+      },
+      {
+        "label": "2차 공업품",
+        "outputName": "리넨 원단",
+        "outputQty": 5,
+        "ingredients": [
+          {
+            "name": "리넨 실",
+            "qty": 5
+          },
+          {
+            "name": "호박",
+            "qty": 2
+          },
+          {
+            "name": "코코아 콩",
+            "qty": 1
+          },
+          {
+            "name": "루비꽃",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "리넨 실",
+          "리넨 실",
+          "리넨 실",
+          "호박",
+          "코코아 콩",
+          "루비꽃",
+          "리넨 실",
+          "호박",
+          "리넨 실"
+        ]
+      },
+      {
+        "label": "3차 공업품",
+        "outputName": "셔츠 패턴",
+        "outputQty": 4,
+        "ingredients": [
+          {
+            "name": "리넨 원단",
+            "qty": 5
+          },
+          {
+            "name": "목화",
+            "qty": 2
+          },
+          {
+            "name": "종이",
+            "qty": 2
+          }
+        ],
+        "pattern": [
+          "리넨 원단",
+          "리넨 원단",
+          "리넨 원단",
+          "목화",
+          "종이",
+          "종이",
+          "리넨 원단",
+          "목화",
+          "리넨 원단"
+        ]
+      },
+      {
+        "label": "완성품",
+        "outputName": "리넨 셔츠",
+        "outputQty": 1,
+        "ingredients": [
+          {
+            "name": "셔츠 패턴",
+            "qty": 4
+          },
+          {
+            "name": "리넨 실",
+            "qty": 2
+          },
+          {
+            "name": "철 조각",
+            "qty": 2
+          },
+          {
+            "name": "코코아 콩",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "셔츠 패턴",
+          "리넨 실",
+          "셔츠 패턴",
+          "철 조각",
+          "코코아 콩",
+          "철 조각",
+          "셔츠 패턴",
+          "리넨 실",
+          "셔츠 패턴"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cloth_silk_scarf",
+    "name": "실크 스카프",
+    "category": "의류 재단서",
+    "finalStackSize": 64,
+    "stages": [
+      {
+        "label": "1차 공업품",
+        "outputName": "누에고치",
+        "outputQty": 3,
+        "ingredients": [
+          {
+            "name": "실크잎",
+            "qty": 3
+          },
+          {
+            "name": "사과",
+            "qty": 3
+          },
+          {
+            "name": "달콤한 열매",
+            "qty": 3
+          }
+        ],
+        "pattern": [
+          "실크잎",
+          "사과",
+          "실크잎",
+          "달콤한 열매",
+          "달콤한 열매",
+          "달콤한 열매",
+          "실크잎",
+          "사과",
+          "사과"
+        ]
+      },
+      {
+        "label": "2차 공업품",
+        "outputName": "명주실",
+        "outputQty": 5,
+        "ingredients": [
+          {
+            "name": "누에고치",
+            "qty": 5
+          },
+          {
+            "name": "파인애플",
+            "qty": 3
+          },
+          {
+            "name": "수박",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "누에고치",
+          "누에고치",
+          "누에고치",
+          "파인애플",
+          "수박",
+          "파인애플",
+          "누에고치",
+          "파인애플",
+          "누에고치"
+        ]
+      },
+      {
+        "label": "3차 공업품",
+        "outputName": "실크 원단",
+        "outputQty": 4,
+        "ingredients": [
+          {
+            "name": "명주실",
+            "qty": 5
+          },
+          {
+            "name": "루비꽃",
+            "qty": 3
+          },
+          {
+            "name": "수박",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "명주실",
+          "명주실",
+          "명주실",
+          "루비꽃",
+          "수박",
+          "루비꽃",
+          "명주실",
+          "루비꽃",
+          "명주실"
+        ]
+      },
+      {
+        "label": "완성품",
+        "outputName": "실크 스카프",
+        "outputQty": 1,
+        "ingredients": [
+          {
+            "name": "실크 원단",
+            "qty": 4
+          },
+          {
+            "name": "인디고풀",
+            "qty": 2
+          },
+          {
+            "name": "금 조각",
+            "qty": 2
+          },
+          {
+            "name": "에메랄드",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "실크 원단",
+          "인디고풀",
+          "실크 원단",
+          "금 조각",
+          "에메랄드",
+          "금 조각",
+          "실크 원단",
+          "인디고풀",
+          "실크 원단"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cloth_bespoke_suit",
+    "name": "비스포크 정장",
+    "category": "의류 재단서",
+    "finalStackSize": 64,
+    "stages": [
+      {
+        "label": "1차 공업품",
+        "outputName": "울 원사",
+        "outputQty": 3,
+        "ingredients": [
+          {
+            "name": "가죽",
+            "qty": 3
+          },
+          {
+            "name": "네더 사마귀",
+            "qty": 3
+          },
+          {
+            "name": "하얀색 양털",
+            "qty": 3
+          }
+        ],
+        "pattern": [
+          "가죽",
+          "네더 사마귀",
+          "가죽",
+          "하얀색 양털",
+          "하얀색 양털",
+          "하얀색 양털",
+          "가죽",
+          "네더 사마귀",
+          "네더 사마귀"
+        ]
+      },
+      {
+        "label": "2차 공업품",
+        "outputName": "수트 원단",
+        "outputQty": 4,
+        "ingredients": [
+          {
+            "name": "울 원사",
+            "qty": 5
+          },
+          {
+            "name": "린넨초",
+            "qty": 2
+          },
+          {
+            "name": "실크잎",
+            "qty": 2
+          }
+        ],
+        "pattern": [
+          "울 원사",
+          "울 원사",
+          "울 원사",
+          "린넨초",
+          "실크잎",
+          "실크잎",
+          "울 원사",
+          "린넨초",
+          "울 원사"
+        ]
+      },
+      {
+        "label": "3차 공업품",
+        "outputName": "재단한 정장",
+        "outputQty": 4,
+        "ingredients": [
+          {
+            "name": "수트 원단",
+            "qty": 4
+          },
+          {
+            "name": "철 조각",
+            "qty": 2
+          },
+          {
+            "name": "가죽",
+            "qty": 2
+          },
+          {
+            "name": "종이",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "수트 원단",
+          "철 조각",
+          "수트 원단",
+          "가죽",
+          "종이",
+          "가죽",
+          "수트 원단",
+          "철 조각",
+          "수트 원단"
+        ]
+      },
+      {
+        "label": "완성품",
+        "outputName": "비스포크 정장",
+        "outputQty": 1,
+        "ingredients": [
+          {
+            "name": "재단한 정장",
+            "qty": 4
+          },
+          {
+            "name": "인디고풀",
+            "qty": 2
+          },
+          {
+            "name": "다이아몬드",
+            "qty": 1
+          },
+          {
+            "name": "금 주괴",
+            "qty": 1
+          },
+          {
+            "name": "에메랄드",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "재단한 정장",
+          "인디고풀",
+          "재단한 정장",
+          "다이아몬드",
+          "금 주괴",
+          "에메랄드",
+          "재단한 정장",
+          "인디고풀",
+          "재단한 정장"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fish_fishmeal_fertilizer",
+    "name": "어분 비료 포대",
+    "category": "수산 가공서",
+    "finalStackSize": 64,
+    "stages": [
+      {
+        "label": "1차 공업품",
+        "outputName": "건조 생선",
+        "outputQty": 3,
+        "ingredients": [
+          {
+            "name": "양배추",
+            "qty": 4
+          },
+          {
+            "name": "밀",
+            "qty": 3
+          },
+          {
+            "name": "갈린 물고기",
+            "qty": 1
+          },
+          {
+            "name": "뼛가루",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "양배추",
+          "갈린 물고기",
+          "양배추",
+          "밀",
+          "밀",
+          "밀",
+          "양배추",
+          "뼛가루",
+          "양배추"
+        ]
+      },
+      {
+        "label": "2차 공업품",
+        "outputName": "생선 가루",
+        "outputQty": 4,
+        "ingredients": [
+          {
+            "name": "건조 생선",
+            "qty": 5
+          },
+          {
+            "name": "대나무",
+            "qty": 2
+          },
+          {
+            "name": "석탄",
+            "qty": 1
+          },
+          {
+            "name": "약초",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "건조 생선",
+          "건조 생선",
+          "건조 생선",
+          "건조 생선",
+          "석탄",
+          "건조 생선",
+          "대나무",
+          "약초",
+          "대나무"
+        ]
+      },
+      {
+        "label": "3차 공업품",
+        "outputName": "배합 어분",
+        "outputQty": 4,
+        "ingredients": [
+          {
+            "name": "생선 가루",
+            "qty": 4
+          },
+          {
+            "name": "뼛가루",
+            "qty": 2
+          },
+          {
+            "name": "옥수수",
+            "qty": 2
+          },
+          {
+            "name": "토마토",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "생선 가루",
+          "뼛가루",
+          "생선 가루",
+          "옥수수",
+          "토마토",
+          "옥수수",
+          "생선 가루",
+          "뼛가루",
+          "생선 가루"
+        ]
+      },
+      {
+        "label": "완성품",
+        "outputName": "어분 비료 포대",
+        "outputQty": 1,
+        "ingredients": [
+          {
+            "name": "배합 어분",
+            "qty": 4
+          },
+          {
+            "name": "종이",
+            "qty": 2
+          },
+          {
+            "name": "뼛가루",
+            "qty": 2
+          },
+          {
+            "name": "갈린 물고기",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "배합 어분",
+          "종이",
+          "배합 어분",
+          "뼛가루",
+          "갈린 물고기",
+          "뼛가루",
+          "배합 어분",
+          "종이",
+          "배합 어분"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fish_smoked_salmon_set",
+    "name": "훈제 연어 세트",
+    "category": "수산 가공서",
+    "finalStackSize": 64,
+    "stages": [
+      {
+        "label": "1차 공업품",
+        "outputName": "연어 필레",
+        "outputQty": 3,
+        "ingredients": [
+          {
+            "name": "양배추",
+            "qty": 3
+          },
+          {
+            "name": "밀",
+            "qty": 3
+          },
+          {
+            "name": "약초",
+            "qty": 2
+          },
+          {
+            "name": "갈린 물고기",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "약초",
+          "갈린 물고기",
+          "약초",
+          "양배추",
+          "양배추",
+          "양배추",
+          "밀",
+          "밀",
+          "밀"
+        ]
+      },
+      {
+        "label": "2차 공업품",
+        "outputName": "염장 연어",
+        "outputQty": 4,
+        "ingredients": [
+          {
+            "name": "연어 필레",
+            "qty": 5
+          },
+          {
+            "name": "설탕",
+            "qty": 2
+          },
+          {
+            "name": "갈린 물고기",
+            "qty": 1
+          },
+          {
+            "name": "약초",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "연어 필레",
+          "연어 필레",
+          "연어 필레",
+          "연어 필레",
+          "갈린 물고기",
+          "연어 필레",
+          "설탕",
+          "약초",
+          "설탕"
+        ]
+      },
+      {
+        "label": "3차 공업품",
+        "outputName": "훈연 연어",
+        "outputQty": 4,
+        "ingredients": [
+          {
+            "name": "염장 연어",
+            "qty": 4
+          },
+          {
+            "name": "참나무 원목",
+            "qty": 2
+          },
+          {
+            "name": "석탄",
+            "qty": 2
+          },
+          {
+            "name": "약초",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "염장 연어",
+          "참나무 원목",
+          "염장 연어",
+          "석탄",
+          "약초",
+          "석탄",
+          "염장 연어",
+          "참나무 원목",
+          "염장 연어"
+        ]
+      },
+      {
+        "label": "완성품",
+        "outputName": "훈제 연어 세트",
+        "outputQty": 1,
+        "ingredients": [
+          {
+            "name": "훈연 연어",
+            "qty": 4
+          },
+          {
+            "name": "종이",
+            "qty": 2
+          },
+          {
+            "name": "금 조각",
+            "qty": 2
+          },
+          {
+            "name": "양배추",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "훈연 연어",
+          "종이",
+          "훈연 연어",
+          "금 조각",
+          "양배추",
+          "금 조각",
+          "훈연 연어",
+          "종이",
+          "훈연 연어"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fish_omega3_bottle",
+    "name": "오메가3 캡슐",
+    "category": "수산 가공서",
+    "finalStackSize": 64,
+    "stages": [
+      {
+        "label": "1차 공업품",
+        "outputName": "생선 기름",
+        "outputQty": 3,
+        "ingredients": [
+          {
+            "name": "옥수수",
+            "qty": 4
+          },
+          {
+            "name": "석탄",
+            "qty": 3
+          },
+          {
+            "name": "갈린 물고기",
+            "qty": 1
+          },
+          {
+            "name": "유리병",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "옥수수",
+          "갈린 물고기",
+          "옥수수",
+          "석탄",
+          "석탄",
+          "석탄",
+          "옥수수",
+          "유리병",
+          "옥수수"
+        ]
+      },
+      {
+        "label": "2차 공업품",
+        "outputName": "정제 어유",
+        "outputQty": 4,
+        "ingredients": [
+          {
+            "name": "생선 기름",
+            "qty": 5
+          },
+          {
+            "name": "약초",
+            "qty": 2
+          },
+          {
+            "name": "갈린 물고기",
+            "qty": 1
+          },
+          {
+            "name": "유리병",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "생선 기름",
+          "생선 기름",
+          "생선 기름",
+          "생선 기름",
+          "갈린 물고기",
+          "생선 기름",
+          "약초",
+          "유리병",
+          "약초"
+        ]
+      },
+      {
+        "label": "3차 공업품",
+        "outputName": "연질 캡슐",
+        "outputQty": 4,
+        "ingredients": [
+          {
+            "name": "정제 어유",
+            "qty": 4
+          },
+          {
+            "name": "설탕",
+            "qty": 2
+          },
+          {
+            "name": "약초",
+            "qty": 2
+          },
+          {
+            "name": "갈린 물고기",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "정제 어유",
+          "설탕",
+          "정제 어유",
+          "약초",
+          "갈린 물고기",
+          "약초",
+          "정제 어유",
+          "설탕",
+          "정제 어유"
+        ]
+      },
+      {
+        "label": "완성품",
+        "outputName": "오메가3 캡슐",
+        "outputQty": 1,
+        "ingredients": [
+          {
+            "name": "연질 캡슐",
+            "qty": 4
+          },
+          {
+            "name": "유리병",
+            "qty": 2
+          },
+          {
+            "name": "종이",
+            "qty": 2
+          },
+          {
+            "name": "금 조각",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "연질 캡슐",
+          "유리병",
+          "연질 캡슐",
+          "종이",
+          "금 조각",
+          "종이",
+          "연질 캡슐",
+          "유리병",
+          "연질 캡슐"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fish_premium_sushi_set",
+    "name": "고급 초밥 세트",
+    "category": "수산 가공서",
+    "finalStackSize": 64,
+    "stages": [
+      {
+        "label": "1차 공업품",
+        "outputName": "생선 회",
+        "outputQty": 3,
+        "ingredients": [
+          {
+            "name": "양배추",
+            "qty": 4
+          },
+          {
+            "name": "밀",
+            "qty": 3
+          },
+          {
+            "name": "갈린 물고기",
+            "qty": 2
+          }
+        ],
+        "pattern": [
+          "양배추",
+          "갈린 물고기",
+          "양배추",
+          "밀",
+          "밀",
+          "밀",
+          "양배추",
+          "갈린 물고기",
+          "양배추"
+        ]
+      },
+      {
+        "label": "2차 공업품",
+        "outputName": "니기리 초밥",
+        "outputQty": 4,
+        "ingredients": [
+          {
+            "name": "생선 회",
+            "qty": 5
+          },
+          {
+            "name": "밀",
+            "qty": 2
+          },
+          {
+            "name": "갈린 물고기",
+            "qty": 1
+          },
+          {
+            "name": "약초",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "생선 회",
+          "생선 회",
+          "생선 회",
+          "생선 회",
+          "갈린 물고기",
+          "생선 회",
+          "밀",
+          "약초",
+          "밀"
+        ]
+      },
+      {
+        "label": "3차 공업품",
+        "outputName": "초밥 모둠",
+        "outputQty": 4,
+        "ingredients": [
+          {
+            "name": "니기리 초밥",
+            "qty": 4
+          },
+          {
+            "name": "대나무",
+            "qty": 2
+          },
+          {
+            "name": "약초",
+            "qty": 2
+          },
+          {
+            "name": "갈린 물고기",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "니기리 초밥",
+          "대나무",
+          "니기리 초밥",
+          "약초",
+          "갈린 물고기",
+          "약초",
+          "니기리 초밥",
+          "대나무",
+          "니기리 초밥"
+        ]
+      },
+      {
+        "label": "완성품",
+        "outputName": "고급 초밥 세트",
+        "outputQty": 1,
+        "ingredients": [
+          {
+            "name": "초밥 모둠",
+            "qty": 4
+          },
+          {
+            "name": "참나무 판자",
+            "qty": 2
+          },
+          {
+            "name": "금 조각",
+            "qty": 2
+          },
+          {
+            "name": "에메랄드",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "초밥 모둠",
+          "참나무 판자",
+          "초밥 모둠",
+          "금 조각",
+          "에메랄드",
+          "금 조각",
+          "초밥 모둠",
+          "참나무 판자",
+          "초밥 모둠"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "fish_caviar_set",
+    "name": "프리미엄 캐비어 세트",
+    "category": "수산 가공서",
+    "finalStackSize": 64,
+    "stages": [
+      {
+        "label": "1차 공업품",
+        "outputName": "생선알",
+        "outputQty": 3,
+        "ingredients": [
+          {
+            "name": "양배추",
+            "qty": 4
+          },
+          {
+            "name": "갈린 물고기",
+            "qty": 3
+          },
+          {
+            "name": "설탕",
+            "qty": 1
+          },
+          {
+            "name": "그릇",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "양배추",
+          "갈린 물고기",
+          "양배추",
+          "갈린 물고기",
+          "설탕",
+          "갈린 물고기",
+          "양배추",
+          "그릇",
+          "양배추"
+        ]
+      },
+      {
+        "label": "2차 공업품",
+        "outputName": "염장 생선알",
+        "outputQty": 4,
+        "ingredients": [
+          {
+            "name": "생선알",
+            "qty": 5
+          },
+          {
+            "name": "설탕",
+            "qty": 2
+          },
+          {
+            "name": "갈린 물고기",
+            "qty": 1
+          },
+          {
+            "name": "약초",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "생선알",
+          "생선알",
+          "생선알",
+          "생선알",
+          "갈린 물고기",
+          "생선알",
+          "설탕",
+          "약초",
+          "설탕"
+        ]
+      },
+      {
+        "label": "3차 공업품",
+        "outputName": "캐비어 병",
+        "outputQty": 4,
+        "ingredients": [
+          {
+            "name": "염장 생선알",
+            "qty": 4
+          },
+          {
+            "name": "유리병",
+            "qty": 2
+          },
+          {
+            "name": "철 조각",
+            "qty": 2
+          },
+          {
+            "name": "갈린 물고기",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "염장 생선알",
+          "유리병",
+          "염장 생선알",
+          "철 조각",
+          "갈린 물고기",
+          "철 조각",
+          "염장 생선알",
+          "유리병",
+          "염장 생선알"
+        ]
+      },
+      {
+        "label": "완성품",
+        "outputName": "프리미엄 캐비어 세트",
+        "outputQty": 1,
+        "ingredients": [
+          {
+            "name": "캐비어 병",
+            "qty": 4
+          },
+          {
+            "name": "금 조각",
+            "qty": 2
+          },
+          {
+            "name": "갈린 물고기",
+            "qty": 1
+          },
+          {
+            "name": "다이아몬드",
+            "qty": 1
+          },
+          {
+            "name": "에메랄드",
+            "qty": 1
+          }
+        ],
+        "pattern": [
+          "캐비어 병",
+          "금 조각",
+          "캐비어 병",
+          "갈린 물고기",
+          "다이아몬드",
+          "에메랄드",
+          "캐비어 병",
+          "금 조각",
+          "캐비어 병"
         ]
       }
     ]
@@ -2030,45 +5272,17 @@
 ]
 </script>
 
-<!-- 아이템 이미지 매핑 테이블 (추후 인게임 이미지 경로 또는 Data URL 등록) -->
+<!-- 전체 아이템 이미지 DB (외부 파일 분리: images/noblecity/ + images/vanilla/) -->
+<script src="item_db.js"></script>
+<!-- 추가 커스텀 이미지 매핑(선택) -->
 <script id="item-images-data" type="application/json">
 {
-  "실리콘 웨이퍼": "images/wafer.png",
-  "반도체 칩": "images/chip.png",
-  "메인보드 조립": "images/motherboard.png",
-  "프리미엄 스마트폰": "images/smartphone.png",
-  "정선 다이아": "images/rough_diamond.png",
-  "브릴리언트 컷": "images/brilliant_cut.png",
-  "세팅 세공": "images/setting_work.png",
-  "다이아몬드 반지": "images/diamond_ring.png",
-  "리튬 셀": "images/lithium_cell.png",
-  "배터리 팩": "images/battery_pack.png",
-  "섀시-구동부": "images/chassis.png",
-  "전기 자동차": "images/ev_car.png",
-  "금 케이스": "images/gold_case.png",
-  "무브먼트 기어": "images/movement_gear.png",
-  "조립 무브먼트": "images/assembled_movement.png",
-  "스위스 명품 시계": "images/luxury_watch.png",
-  "고순도 웨이퍼": "images/pure_wafer.png",
-  "고집적 AI 칩": "images/ai_chip.png",
-  "GPU 보드": "images/gpu_board.png",
-  "AI 반도체 서버": "images/ai_server.png",
-  "AI 반도체": "images/ai_server.png",
-  "크리스탈": "images/crystal.png",
-  "플라스틱": "images/plastic.png",
-  "석탄": "images/coal.png",
-  "철": "images/iron_ingot.png",
-  "철 주괴": "images/iron_ingot.png",
-  "철 조각": "images/iron_nugget.png",
-  "금": "images/gold_ingot.png",
-  "금 주괴": "images/gold_ingot.png",
-  "금 조각": "images/gold_nugget.png",
-  "다이아몬드": "images/diamond.png",
-  "에메랄드": "images/emerald.png",
-  "청금석": "images/lapis_lazuli.png",
-  "유리판": "images/glass.png",
-  "유리": "images/glass.png",
-  "가죽": "images/leather.png"
+  "어육 반죽": "data:image/png;base64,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",
+  "어묵": "data:image/png;base64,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",
+  "오크 숙성주": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAbsElEQVR42u2bWYxl13Wev73PdOd7a567q6tnNnsim0OTEinKEiVRFCVFcuTEcEbkwXECKICRBIEeqCRwEASGH2Qrg+04NhIbkczIokybbM6kmmRzUI/VY3V1DbfmO99zz3z2zkPJfrNDqSlFQbiAC9ync7A/rHXWv/+9NnwYH8aH8WF8GB/Gh/H/a4if5ssmpnbqVrtNHIUkcYxpWziWiSElmWyeQqmCbTuEYUiz2eHRTzyC32nw3WeeEf/PARjfMaNNIfE8l8BrkydmumzT9hIOTeW5a3cfQZgiDYFGE0QJLTfCDVOU0riRZna5w5oHTr6E3+0ys+8AfSPDvPnqy+JnFsDMnr16a6vOgPR4/M4S00NZLNtmZqjAdMVgecvHzNhMDhcIwpRIKcJYIYRAa40hBOWsRqmEZmwwX4votLpUt3zq7YA3Frtcb1kMDvaztb4ifmYAGNh6KKf45UeGyJeyDGcdTs5UkCZcXOjS8hXVRo+LVZcgUuQyJgJNuxPSCxJs22awksExIYmhVDA5tKPAeMmgv+hQyhlYWnFhNeDsssviqsuzV3zaUQwk4v8agMGRcb27EPLo0RF2jeT50rEC1UbA65earNQDqpstLsy3cBMYqthMjRUZ6c8TtF2qqy18mUEbFmkcklUJuybLjA9m2KgHnJ/rstGJ2DGW544dRQYLDntGsxzfXcZ0HH77uXlmq23eWEwpjU6yOH9d/JQBmPquHTZf/dRuHntgJ41OwItnFnjl4iZnb7kMZOGuXUVGhks0ewnD5QyfO1Fk7totQnuEqROHGS5prKyD58YsX1ulsbLCcMVhz44Kf/JWk9kVn2YvJAkitloxUay4/0AfDx0b49j+IivVFt/6/irPX/doGhU2N9bETwXAYD6vP3KgxK9+dhc7BizO3WzxP1+ZZ2ndx84IhgcKHNtR5KNHRumvZGh3ApTWNH1Fb+A+7vnonUwWr+HOX0dbBXQSkx0YZ62R8AfffIaPHi4ztWMUhKbejAijhKurPc7PNXGbbVrdlEfum+STJ0YQYcjpi3V+7ZkqHadMs7Yl3n/p/hjRn3X00ekSv/HVBxgvS5ptjxfO1XjpYo2xPpuHDw3yS5/czb1HxkkVNNs+5b48bTfk1KzgV77xB/SPpfTmL9KJ8sRmP0EYIrMFxg7uoTp7lf/ynTkeOD5MIWcghKBSybNnqsiDR0coZCyurbicudZix2iekiUYGcgSKoMzc3XSNP36+87hH6vFDZT453/3OOOjFZav1ljcijl9dpV9wxm+cHKMB++axJCapeUaVi7D2M4RBodKVNuKW7cuE5z9D6T9k9i7P8F4YQyNhfJWqF18mT/9zd/jhbeqLLY0i2s9TFKk4xBGIYkbYthZjh6awDINfvs7V3nq5Sr/4hcOEEcB982UuDRbxZ+8V595923xEwOw2erhdj2yWUWpkmXQU5SzBn6cMlhxMDMOjaaLk7UZHSshLQPXDQnDGEsmrJx5heWVLk7Ooa+vRJoqrl5Z5Z1LG2y2Q1ohJChOnV7m5z+5i70zFcIgJpu1wciSBj4qDDGR/NJj+8laIBOFSYxlGJy/fo2fWAmUy0W9u5iyPxex99BuTNvAijz27hrg1qrLi+c2weuwa+cwMwcmEFrRarQxbQs/SHnujVu0uiFTI3mWqk0yMmRpfoN3Lm6gADcSXKyGDBUN+nOS/pzBYMnGMcF0Mqyuujz9zFlOz7b54qN7OTaTQ+qEphfx+oUmzV7CajfEi99fGfzIAPbtGHnynzyQY9dgnmatztixBxjZfwDZa5JXPfbuHua98ytcuVnj2nyddrdHXylDNmvhGBqJ5tSZVTZqPrYhCBODtUZCy9cs1hI2WjFDRZNP3zXC8Zl+9k8PsNHwWd70ePPsGm++vcDoaJ6jB4fYM2yScSStnuLZt+vMLvWYHioiUdRV5skwDL/+gXaBvoERnVUdfv1LU4wWbGr1Gg//zZ9noxVR29hiz+EdiLnzfP/CBpaTJVKCqzdWEBJM0wSVMj5aINQGr721jDAEGAZepGgFiiBImBl0uGemyHh/hvn1gMSymK+22TlWYvdYCSkNHrxnhPFhh8WlNq+9u87lW10W1jwSIdg9lGOlHfK9620qI5OsLs2LD+QbsGd6Srf8mInBCUqFDH7oY+b7UavXOPWtMzCyi4995edIB0p85WEHvblG3NjgdFFw6coSpb4st6o9nv7z63z5M7s4OG4yu9Rj3VW4oSZMNf1ZwWQlBxp+cKPJgf0j1H2453iRjxyb4PChKZCauWtL/PEra+gk5bWzWyyu9xgbyKNTRRzFYNrIbB9aJRw8cEBfuXpV3HYGTM/s0p/89OdIex2OBW9w95jCzpfwI3junSpH9lS49+goTB/BdgoUbIlwitiWxsoo1s+d4/XTc3hWnp1DWZIoJIxCmr0IzwuxTIkQgv5yjsnhMuubLo//8pdg/SbeWgPXi1na6BGkmouzVZ46dYvhssVgxWFuI6Rgm5iWJEwCqmoQNXk/18+/zvhgkavX/moA7ysDjhw5qr0w5LHPPsa1qzf4k//6EsLz+OLHh3nqpQUc2+Lhk7tYvLXB1rnvMLN/GjG9G3v8AL1YUBma5I+e/x5+J+Rr3/gH6M0aaaKQhEgdgFBgZiDVJJ0mQa/HZt3l3bPrTMk2s2/P43khl+YaXLjZolx02DGSQwpB0bEIVYCZJJQti7lGSitnc2h0hKCzl+qNs7ffBrVO8X2fxZU1PvOZn+P6+Tf5H2+dZminR6PT4847d+NksgidMjw6wMjUFJtL88y//AbZQoGBgTJXzlzgrvv30b5wgQunLyMNg3zBxLLAcDIYdoaoF5D0urRdn2dfWKD73DX+zqM7uTi7hduLiZUml7HJZ2xsDRutgDGhsQxJ24/pJtAy+hgcn4IkwLAs4jT9IAAobDuD2+3hdnr8qyf/Lb/7e7/PN099l1JDce+90Gy2ScKQoZ27EEITBxFeBDuGB+i5Lq4fMjJUImy1qa9t4XoJQoLQiiRJMU2JFyi8OCWfsalkBesbCZ6f0osUhmUw1ZehF7n4UUqp4GBJ8MIYi4QrgYmQRUZ37WdizyGiKMKys0hpsm/vXn39xg3xY7fBIPCfvOe+B3j8c5/n29/+Y6Ymd/D5z32aYycf4ubyGk+/eIGg0+HwmEkUJkRuhzBO8GNJqZDh4tUNNj344hfvpbe5Tr3WY3ioiBAwWLYJ4pRMxsawTLp+Ql/eRhpwcdXnyHSZNEpZrwcYQgCCRKVonXKjHjO7FbPUiejfcxd3nvwUA0MjVBfn2dzYZGrPIRavXWB8ZIi19fWv/9gZkKSK/qExXM+nr7+PF15+jfmFBR771CP8m9/4Js1Gi1Pf+h2+9offwDBMdpUtvvTQOLYBWoV0Oj0EUMokNAMXYQgUGssQRLEiY1vYGZuklyCFgWVK+goOjikxhSZnK+IkwQsl6+2Yy5shqZRs+ikz9z/O7mIf+WKZrfoW1cUFwiDAzubRQDabZX1j4/ZKwHaymI7D/M2bXDh/juN330On0+bZZ5/n5MmTzMxM88Tf+xV2HjmJ0ik3L57lt049hVdfY9+Iw2K1Q1dJTp06ixUGoMGxNAYKKQQ5R9ILIwI/RKuYpc0IQ0pSpfmzt5YJvIDVLvhRE2NomvGHHmZkfAovCMgUB1i8dYvLs+cIAp8wiknTBFMpwiAiXyhxa2729gC0mg0uXzzH4OAwQ2NTlMoVvvKlz7OwuMDv//c/4sTdx7jn7qN85rHHME2T9Y98jJkjDxK0azgi4nAUcGn2Ct85+x4yElTslIwIiLwWiUpIEkWUaEIFcWrgpwKhoBlKhu/6GHcePMQd0qLpheT6hukbmaC6ssZGe5nLV99i4eY1tDB46BOfJY0jTr98imyhH8916fVcLNMgTtIfXwdMTk3ojfUaD3/6CR597AnyliDvCOrNBm++fY4H77+Xjz90L0Hokclk2Tk5jZASwzDJ5/MsbbVYXF7Gc9t4PZc4iknDgMCtE/oevSAgk8lh2iZ+CL1IoQXY0mZ05y5KxRJLS4tUVzcRWrFWXWL+1gJuu8XdJ05wc36etdV1pmf20Os0qS6vMDixi1p1nubadZTWuL2e+LEzYGR8nLixTufyq7yRL3D/gw9yc2GNC+fPk8lk6e8foFQqYXgGGs3C0jJCGFy/MYfpZFjZqDMzNcq9dx9FKVBakyhIVEKtXsOUBvlcDt8PaHY61FsuCkGj2eHa5StcuXod2zLI2hYXr1wjCRMKxSJ9/cMcufte2m6Pm9eucunc22SyJQqVfmprt2itXCbVgp7v374SPDTs6McPFnh1xcCeuY97T97Pzh27yWYcjhyYxrElQmgSpdjY6vJzH7mfp597nu/+2fPs23+AQwf2kMvaVNe26PUCvCAkjGMMQ7K2skoQhmSzOQI/BDRKK7rdLp1Wh0azzd/68hMc2Lubb/yn36HZamMaFolKSZOYOIwRUuLYGYIwYn1lnqK7TNEyuFTziNNU3PZusGiLJ//+w1NMVDJcuHCZs2+epjQwxNjEBIaAcrmMk3EoFArUGl2efvZ5Xnz1NbqtFmPjE0xNjmGZJrV6C4TAD0P8MOWf/sO/zdLSKq++/iZTk2M4mSyGYWBKk0KxTJIo0jSl0ery8isvsbJSJVfqRwBJnKC1xrZzWHaGoFOjNX+ObFTn8HAGCSx2IpTWX79tAANZ88knTowx3pdhomSyq89k9vxF/vx73+XW8ir945MIwyaTzVIslHj51Te4cvkyTzz+Wfr6BhFak6QpjZaLaZnEUcTq2gZaaS5dusLFc+cYGRmhVKkQBhFxlGCaJt1uB42kXquxsrxE38AwxWI/qdJEUYgwTerVazTmL5Lzt9iRTxjKGAyWcrixYqEZ/rUA3ncJ7Buw9a//wl7CSFHoK3Bo7yD/7nffpSBTNjzB6xuSbDZLsX+U4498gWNHD1DK2fT3lamu1chmTUDT6ng/bHGKWr3BKy+8ysrKKoeP3cne/fuJwoQwikADQqCUotnuUNuqoZUijiO21qu0N1cQaYhKIgalRxRE9GcN7hjJ0w005ZxD3Q/502sNwlSJ294ORwr8WGOTksuYZDIOSRjw0cfvY8BJ2PPGNXJmTLV5i5e+/Vu89JRNqVDAypfJ9g/j5AqUKwMMj49jWzYqVURRyN6DdzCz/yDFcomeH1Kvd7frOolo1mvEcUBzbZn6epUoCskbkrE8zGRTUIogTpiq2MxuKrSUmKYkSEIK2iZW2xw/ED8g0dsJk3e2Nx/L1SZZoRgZLTJagMce2MHQcInlap07l5o0ugmN+hqrzSV+UDWwDAO7kuWyyhBi42oDN1Z/2S4Nw0QLDXGCThPi0CfyPUhjdpUUM8WYONleUcmR9BcdBBI/kgzlTQazMYmW2IaBlJJIabqhQukPCIABaKVQShJHCbWtLgMlk5JM6XQCDEviZByGh0rs3zvK3PU1pLBY3Ohy9Ts3OXl8ik/cUeTalTW8KKXajAkNQZRCojRhqBFSUMmY2I4mNBIW45RWAveM5hjKZYlSgRIGLS8hSBQF20CnCseArAGpBtsQCDSWhFhrUqU+oAzAoNmLsRDgh4RRTKIhSlJMpXGcAkli0uv4CAw63YCp6Qp2T5HRmrvv289H7hqkbEKcphiGgUo07VZElELbj1EIDKHp+RHlosOZ6y2u1UL27iyTeCEdN2V0wMFuatZaKba1LZcTBVGqESIlTlIEgpIl8aMYw7JJ4uivXJd8vwDaicmFFZ9emOL6MVGiMA0JOsVAkYQRvZ6PFyVolWJLSRpFxGFMOSvJ2ga9IKLnx7S8hGzBJF8wyOUF5bJgYsRmpCKQhsaNNbm8hWNDwVSMDxdwbJswSvHDFD9SIAQCEFJsQ9B6+zsVpdimQaI0TTehUCr/tet6XwDuvvuE9nyPm+suKtGk8fZLwkgQejFhENJtNuk26ggt0RqcrIUQEscQ5GyJqRMMnSIFmEJhmoI0TclkJPmcQdYWOCY4liDvSLTSKKUxpCBJwTDFD/VDQpykxEpjCtAagkQTK0jV9n8pttVmnMT0um3uv/9+fVsAlqvL7D90nKFdh4jjhIIlsKSg4aZ0Wh18z8MLY6ROScOQTstHa4FKts0OKQVEHrHnkqYaS0oKuSxSCNIUkgSCIAUhyVgGtgEZWyANQZxqkiTBkpCqFKkVliHQStMNEtwopZekxEqihIFjQJqmNGNJdmgn0rCYm7t+exkQhjEPP/oZDn3si7w259ELIuI4JVQQ+NG2mtKSINYIITAMg2Y7pOv6pIlCIVBBQOwHmAZkbIOVxTphlJJqTRAmWKbAlBrSmIwJpgBDazQgJSRpiinATaDd0xgCOkGM0mBpgRQaW0LBMWm4Pmc2FH0HH2F4fBe1WuP2AAjLxDYFk9PTXGwZvHzVJQhDLBNargJtgFb4vqbVjUnCgK4XkyQpBim2AK0ESZKSpttl0AsSNushYaS2rS0/Jo5STMMgSgGtkFIDAqHFtokqIYg0QaopZwwkYAnImmBJgSUlm57iQiMlsrJUBoZwMrnb/wa0tjY5/cqLWNkC/+zff5Nr0RC/+/111jyFViEqiQkTiTAkSoPrp6D+Ihu2yy8MAvwgpt1LSAHHNkFve4JxnLLV8Ol4il6oCKKEKFIIIRFogjjBi1PaXoofJWit8CJNogRKa6JE4aVweavH+Y5Jef9Jdh5+mMTvsl6dY/++fbcHIJfLsrW+xjvvnSWMFL/2H3+Pf/mfv4uYOMxvPjvPd9+rESSaPkfSn5FYAoTWRH4MCmItCXoBcRASJZo4UaRKY0pwvYT1uk/8Q7WaRNvw4jjBjRSWaeD2EjbbCaGSJAk4xvbzEVAP4Z21gPmmh+rfSf/Bh6kMjNBtbbG+fJ0oDCgUCrenAyYnxwkTQbNR4623augk5FOf/Dhf/dq/Zv5WlUuvPMUfv/oM08NF+ooOR2YGSZCkKWQs8y8PRlOlkRLCWJOxDZDg+glCSyxL4PkJQgiEEKSpptOLGcgapGGEFypsy8BPoOEluL6Hl2rWelDecx+7CxWcQhkls9RXFkAY+L6HSmLe+8EPbt8P2L13r+4fGuWhj3+CK5euMj4xwbHjR/gbjz3K8uIcr73wHBnHYnVpgVvnvo+/ucBoHrKWwQ8WfB48MsYTJ4Zw2yFIQT7nUGtFdLwE6y96eZyi9PYxmRSCZy63GHA0GRFwfTMg4zj0gpgoP0p+xwGQNkiT4theWu0ujdoavV4XLR36hiaYO/cmlnZZ/2umyd63EhQ65dbcdb78lV9kfbDOq2+8Q6FU4nvPvcjdxw7zj3/1a+QyNqsb63z7W0+xcGMWMw3JmIKB8hzfn7/Ean0JaZogFMNOSnOrQ5RoDA2GAVqIHzpFmpYPs3UYGuljcs9x8kM2QWJQsgxGd+2jNHUHK0vLtJsNLp57i1KxiKE169VFdt5xL0oL3OYGhw7sY3195fZPhyfHx3WcKh5+9LPk+kZoN5t85Quf5tLV66yurnPi+BHKxQKH79jH2NgIWkucrEMhn+W9C1d46fkXadbW0UIgUaRuk7BdgzTBZNsr6MWKOFUoBZEWRNqiPDLJ1Mx+pGHSdX2EaRH6PZYXF7kyewnLsWlsrHHw8FFyhSLvnnmbocnduJ0G9YULdLtt8cEdj1cqOoxiHv38L3D0ngc4/epLLC/Oc8ehO/nYIx/FMrbHXvNZG98L8MKQ3btnSJKUoYEye3aNEUXbNe/6AVGS0O310FpjmRZ+ENBodXB7Hl4Q4fYSmvU6s5cu0e12iSOfdqeHZRikSYzrdhmd3IHb6bK5XsU0DPpHdrJRnWf11kUkoP4Pa/yRp8QG+we0IzQnH/kkg9N3YFsW6JSJ8VFGRwbwgxChNPfdc4y33ztLdX2TVEmEhKHBfro9Hyk0YRQT+DEaaHe6P4Rg0G51CPweSRLRqLfwPQ/TsvnKlz/P3NwN/vSZ5xkaHEIakk67RRhF5AolTNOmXV+nsVHF7dQ5cOAQs7PnxQc+IeL5/tenisaT2eYNzs9eQtkFpnZM099XopDL/YWRQ6fb4flTp7h09hy58gAD/X2YpqTe7CKARrPNjbkFvvqPfpFC1uG//f4fYlkmSmk83wOl6bS7+H7AoUN3MDE5xfdfP0271cJ2nG2JbVjk8iWkTmltLlKONulTPdZ7EZub6+InNian7eyTJ4YVk07Ee1eXuDR7nlajTr4ywODAALZj8/ypF7l8+TIn7n8ArCxZx6RcKtDp+kRhTLfr0mo1aXd7vPeDC1y8eIGJ8THyhQJo0Ahct4dEsLa6wpm3zmx7AOV+0iRBI1BJQHP1Ju3aCiOyy4lKQr3tIoemabebX/+JDUru3LlT7xXrfOpgP7Wu4tK6z0poojMlKgMjTB88yuDYJEJA38gYfhhTKWaolMtUV7fwg4DADwiDkLm5W6yvVhkfH2ZkdII01Wit0ELQbnWJ4ohWo0YU+mTyJTq1deqr86g0wRGKkqWpmDDTZ9ILU16e77L/ruO8+8474ic6KTpUKehHJiWfOdjPat1nrh4xULQ4u9BhtQdxfgBhZxgcHaNYrmDbFtLOkmgDaVpIaWPZNgJBkkRowPc8wjBCaYVE09pYIwh6dFsNAq9L3hRURIihEyqOJFWCgmNSsjWdGN5YaiMrwzRrm+InOigJoMwML8w1GK/Y3DWeRQvJwR1lhko5lhshq+0ehhUgOw2WF3qstiIG8haRzJJiog0baQgs00YakjRN0Om2EErTlDSN8f0eg44gjyAwoGKblGwDtMNkJUet7TJeknRCxbnVNkmuQr9t0vxpDUuPDY/qku6yr6LpK+S4Z1eBKI7pL9j4fkK7G7Fvssyl9ZCnz9f4wrF+/F6EH6W4YUqqBd1A4UYK05SUbBMpNUqlBApmN0Ie3FXEVJpOmKCRNN2IjGMymHdYbbjYtuTSWo+lQDI1Pc38zRs/0prM2wGwtrku0sFB/exSSEXU8CKfVBncM1Pi4FiWjhfRjTWTg1kEikwuw6GxPCs1FykkYQptP8WLFWkqtre3UpOzBQvNEFtoihlwe4qMKcnZEguLVBpsdjwub7qsa4d8oZ+4tyXmb9740efdb/e+wGatJgCmjh/XL9y6hddq0ejFbDWyIAxS6TFazjJatJlfbXN4qB80WI5BEioKGUnWgigVtN2UBIGUEj+IuWPIxtGKJS/GNCUIxZYXcnbFwzMyZMtjhBtrIgy3fnauzJy8/6R+7923KToOxAFFC45N5OhFipwleWh3ATfUpFKQxJooAVSKbZp0Y03HT9HAcitgNC+ouyE3O5pWkBAlGjNXoDI8ya2bV8XP9KWpjz7yiA49j7mb8ySRj4hCHNNA6m2P0DQkjiWRgERjGAKNwIsVcaKpuSHZbBbTdnB7Pn39gzz62KdpNNs8/b++/VO97faBxpFjd2nLyWgwNcYPf8LUmJYWVkYbdkYblqVHxyY0P4Vbcv8bJPLRkhHymIIAAAAASUVORK5CYII=",
+  "생선 가루": "data:image/png;base64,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",
+  "생선 기름": "data:image/png;base64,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",
+  "생선알": "data:image/png;base64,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"
 }
 </script>
 
@@ -2080,17 +5294,19 @@
   const INV_SLOTS = 36;
   const ROW_SLOTS = 9;
   const CHEST_SLOTS = 54; // 1상자 = 6줄 = 54셋
-  const DEFAULT_CATEGORIES = ['광물 설계도', '농작물 설계도', '기타 설계도', '전체'];
+  const DEFAULT_CATEGORIES = ['입문 조합법', '작물 비법서', '광물 설계도', '의류 재단서', '수산 가공서', '전체'];
 
-  // 내장 아이템 이미지 매핑 로드
+  // 외부 item_db.js + 내장 오버라이드 매핑 병합 로드
   const ITEM_IMAGES = (() => {
+    const base = (window.NOBLECITY_ITEM_DB && typeof window.NOBLECITY_ITEM_DB === 'object')
+      ? { ...window.NOBLECITY_ITEM_DB }
+      : {};
     try {
       const el = document.getElementById('item-images-data');
       const parsed = JSON.parse(el ? el.textContent : '{}');
-      return parsed && typeof parsed === 'object' ? parsed : {};
-    } catch {
-      return {};
-    }
+      if (parsed && typeof parsed === 'object') Object.assign(base, parsed);
+    } catch {}
+    return base;
   })();
 
   function getItemImageUrl(name) {
@@ -2115,8 +5331,8 @@
     return {
       presetVersion: preset.version,
       theme: 'light',
-      font: 'default',
-      selectedCategory: '광물 설계도',
+      font: 'pixel',
+      selectedCategory: '입문 조합법',
       recipes: JSON.parse(JSON.stringify(preset.recipes)),
       activeRecipeId: preset.recipes[0] ? preset.recipes[0].id : '',
       targetTotal: 36 * 64,
@@ -2125,14 +5341,19 @@
       ownedStage: {},
       checkedRaw: {},
       stageCycles: {},
-      stageViewMode: {}
+      stageViewMode: {},
+      marketPrices: {},
+      marketUseBulk: true,
+      marketBulkBonus: 130,
+      marketUseTax: true,
+      marketTaxRate: 30
     };
   }
 
   let state = loadState();
   let currentNav = 'calculator';
   let currentView = 'gallery';
-  let currentSubTab = 'materials';
+  let currentSubTab = 'market';
   let craftingPreviewIdx = -1;
   let draftRecipe = null;
 
@@ -2150,17 +5371,24 @@
         ...def,
         ...parsed,
         theme: parsed.theme === 'dark' ? 'dark' : 'light',
-        font: parsed.font === 'pixel' ? 'pixel' : 'default',
-        selectedCategory: parsed.selectedCategory || '광물 설계도',
+        font: parsed.font === 'default' ? 'default' : 'pixel',
+        selectedCategory: parsed.selectedCategory || '입문 조합법',
         stackSizes: parsed.stackSizes || {},
         ownedRaw: parsed.ownedRaw || {},
         ownedStage: parsed.ownedStage || {},
         checkedRaw: parsed.checkedRaw || {},
         stageCycles: parsed.stageCycles || {},
-        stageViewMode: parsed.stageViewMode || {}
+        stageViewMode: parsed.stageViewMode || {},
+        marketPrices: parsed.marketPrices || {},
+        marketUseBulk: typeof parsed.marketUseBulk === 'boolean' ? parsed.marketUseBulk : true,
+        marketBulkBonus: Number.isFinite(Number(parsed.marketBulkBonus)) ? Math.max(0, Number(parsed.marketBulkBonus)) : 130,
+        marketUseTax: typeof parsed.marketUseTax === 'boolean' ? parsed.marketUseTax : true,
+        marketTaxRate: Number.isFinite(Number(parsed.marketTaxRate)) ? Math.min(100, Math.max(0, Number(parsed.marketTaxRate))) : 30
       };
       if (parsed.presetVersion !== preset.version) {
         merged.presetVersion = preset.version;
+        merged.font = 'pixel';
+        merged.selectedCategory = '입문 조합법';
         merged.recipes = JSON.parse(JSON.stringify(preset.recipes));
         if (!merged.recipes.some(r => r.id === merged.activeRecipeId)) {
           merged.activeRecipeId = merged.recipes[0].id;
@@ -2189,7 +5417,7 @@
   }
 
   function applyFont(font) {
-    state.font = font === 'pixel' ? 'pixel' : 'default';
+    state.font = font === 'default' ? 'default' : 'pixel';
     document.documentElement.setAttribute('data-font', state.font);
     const defBtn = document.getElementById('btnFontDefault');
     const pixBtn = document.getElementById('btnFontPixel');
@@ -2515,7 +5743,7 @@
   // 마인크래프트 3x3 조합창 미리보기 렌더링
   function renderCraftingPreview(recipe) {
     if (craftingPreviewIdx < 0 || craftingPreviewIdx >= recipe.stages.length) {
-      craftingPreviewIdx = recipe.stages.length - 1;
+      craftingPreviewIdx = 0;
     }
     const tabsEl = document.getElementById('craftingStageTabs');
     tabsEl.innerHTML = recipe.stages.map((st, idx) => `
@@ -2525,18 +5753,30 @@
     `).join('');
 
     const stage = recipe.stages[craftingPreviewIdx];
-    const gridSlots = new Array(9).fill(null);
-    stage.ingredients.slice(0, 9).forEach((ing, i) => { gridSlots[i] = ing; });
-
-    const slotsHtml = gridSlots.map(ing => {
-      if (!ing) return `<div class="mc-slot"></div>`;
-      return `
-        <div class="mc-slot" title="${esc(ing.name)} ${ing.qty}개">
-          <div class="mc-slot-swatch">${renderItemGraphic(ing.name)}</div>
-          <span class="mc-slot-cnt">${ing.qty}</span>
-        </div>
-      `;
-    }).join('');
+    const hasPattern = Array.isArray(stage.pattern) && stage.pattern.length === 9;
+    let slotsHtml = '';
+    if (hasPattern) {
+      slotsHtml = stage.pattern.map(name => {
+        if (!name) return `<div class="mc-slot"></div>`;
+        return `
+          <div class="mc-slot" title="${esc(name)}">
+            <div class="mc-slot-swatch">${renderItemGraphic(name)}</div>
+          </div>
+        `;
+      }).join('');
+    } else {
+      const gridSlots = new Array(9).fill(null);
+      stage.ingredients.slice(0, 9).forEach((ing, i) => { gridSlots[i] = ing; });
+      slotsHtml = gridSlots.map(ing => {
+        if (!ing) return `<div class="mc-slot"></div>`;
+        return `
+          <div class="mc-slot" title="${esc(ing.name)} ${ing.qty}개">
+            <div class="mc-slot-swatch">${renderItemGraphic(ing.name)}</div>
+            <span class="mc-slot-cnt">${ing.qty}</span>
+          </div>
+        `;
+      }).join('');
+    }
 
     document.getElementById('mcCraftingGui').innerHTML = `
       <div class="mc-grid-3x3">${slotsHtml}</div>
@@ -2577,8 +5817,85 @@
     pill.classList.toggle('has-surplus', totalSurplus > 0);
     pill.classList.toggle('clean', totalSurplus === 0);
 
+    renderMarketTab(syncSource === 'recipe');
     renderMaterialsTab(plan);
     renderStepsTab(plan);
+  }
+
+  function fmtWon(n) {
+    const rounded = Math.round(Math.max(0, n));
+    return rounded.toLocaleString('ko-KR');
+  }
+
+  function renderMarketTab(syncInputs = false) {
+    const recipe = getActiveRecipe();
+    if (!recipe) return;
+
+    const total = Math.max(0, Math.floor(state.targetTotal));
+    const s = Number(recipe.finalStackSize) || 64;
+    const useBulk = !!state.marketUseBulk;
+    const bonusPct = Math.max(0, Number(state.marketBulkBonus) || 0);
+    const useTax = !!state.marketUseTax;
+    const taxRate = Math.min(100, Math.max(0, Number(state.marketTaxRate) || 0));
+    const savedPrice = state.marketPrices[recipe.id];
+    const unitPrice = Math.max(0, Number(savedPrice) || 0);
+
+    const qtyMetaEl = document.getElementById('marketQtyMeta');
+    if (qtyMetaEl) qtyMetaEl.textContent = `목표 ${fmtNum(total)}개 (${fmtStacks(total, s)})`;
+
+    const bulkChk = document.getElementById('marketUseBulk');
+    const taxChk = document.getElementById('marketUseTax');
+    const priceIn = document.getElementById('marketUnitPrice');
+    const bonusIn = document.getElementById('marketBulkBonus');
+    const bonusRow = document.getElementById('marketBonusRow');
+    const bonusHint = document.getElementById('marketBonusHint');
+    const taxIn = document.getElementById('marketTaxRate');
+    const taxRow = document.getElementById('marketTaxRow');
+    const taxHint = document.getElementById('marketTaxHint');
+
+    if (bulkChk) bulkChk.checked = useBulk;
+    if (taxChk) taxChk.checked = useTax;
+    if (syncInputs) {
+      if (priceIn) priceIn.value = savedPrice !== undefined && savedPrice !== '' ? savedPrice : '';
+      if (bonusIn) bonusIn.value = state.marketBulkBonus !== '' ? state.marketBulkBonus : '';
+      if (taxIn) taxIn.value = state.marketTaxRate !== '' ? state.marketTaxRate : '';
+    }
+    if (bonusIn) bonusIn.disabled = !useBulk;
+    if (bonusRow) bonusRow.classList.toggle('disabled', !useBulk);
+    if (taxIn) taxIn.disabled = !useTax;
+    if (taxRow) taxRow.classList.toggle('disabled', !useTax);
+
+    const bonusMultiplier = 1 + bonusPct / 100;
+    const appliedMultiplier = useBulk ? bonusMultiplier : 1;
+    if (bonusHint) {
+      bonusHint.textContent = `×${Number(bonusMultiplier.toFixed(4))}배 적용`;
+    }
+    if (taxHint) {
+      taxHint.textContent = `총 수익의 ${Number(taxRate.toFixed(2))}% 차감`;
+    }
+
+    const effectiveUnit = unitPrice * appliedMultiplier;
+    const grossRevenue = total * effectiveUnit;
+    const taxAmount = useTax ? (grossRevenue * (taxRate / 100)) : 0;
+    const netRevenue = Math.max(0, grossRevenue - taxAmount);
+
+    document.getElementById('marketTotalRevenue').textContent = fmtWon(netRevenue);
+    const bdEl = document.getElementById('marketBreakdown');
+    if (bdEl) {
+      if (unitPrice <= 0) {
+        bdEl.textContent = '현재 시세를 입력하면 목표 수량 기준 총 수익이 계산됩니다.';
+      } else {
+        const effStr = Number.isInteger(effectiveUnit)
+          ? effectiveUnit.toLocaleString('ko-KR')
+          : Number(effectiveUnit.toFixed(2)).toLocaleString('ko-KR');
+        const basePart = useBulk
+          ? `개당 ${unitPrice.toLocaleString('ko-KR')}원 × ${Number(appliedMultiplier.toFixed(4))}배 (${effStr}원) × ${fmtNum(total)}개`
+          : `개당 ${unitPrice.toLocaleString('ko-KR')}원 × ${fmtNum(total)}개 (일반 판매)`;
+        bdEl.textContent = useTax
+          ? `${basePart} = ${fmtWon(grossRevenue)}원 − 세금 ${fmtWon(taxAmount)}원 (${Number(taxRate.toFixed(2))}%)`
+          : basePart;
+      }
+    }
   }
 
   function renderMaterialsTab(plan) {
@@ -2846,12 +6163,26 @@
     document.getElementById('editorModal').classList.add('open');
   }
 
+  function refreshItemSuggestions() {
+    const dl = document.getElementById('itemNameSuggestions');
+    if (!dl) return;
+    const names = new Set(Object.keys(ITEM_IMAGES));
+    if (draftRecipe && Array.isArray(draftRecipe.stages)) {
+      draftRecipe.stages.forEach(st => {
+        const nm = (st.outputName || '').trim();
+        if (nm) names.add(nm);
+      });
+    }
+    dl.innerHTML = Array.from(names).map(n => `<option value="${esc(n)}"></option>`).join('');
+  }
+
   function renderEditorStages() {
+    refreshItemSuggestions();
     const wrap = document.getElementById('editorStagesList');
     wrap.innerHTML = draftRecipe.stages.map((st, sIdx) => {
       const ingsHtml = st.ingredients.map((ing, iIdx) => `
         <div class="editor-row" style="margin-bottom:0;">
-          <input type="text" class="ed-ing-name" data-s="${sIdx}" data-i="${iIdx}" value="${esc(ing.name)}" placeholder="재료명" style="width:170px;" />
+          <input type="text" class="ed-ing-name" list="itemNameSuggestions" data-s="${sIdx}" data-i="${iIdx}" value="${esc(ing.name)}" placeholder="재료명 (자동완성)" style="width:185px;" />
           <input type="number" min="1" class="ed-ing-qty" data-s="${sIdx}" data-i="${iIdx}" value="${ing.qty}" style="width:68px;" />
           <span style="font-size:0.8rem;color:var(--text-secondary);">개</span>
           <button class="btn-sm btn-danger ed-del-ing" data-s="${sIdx}" data-i="${iIdx}">삭제</button>
@@ -2864,7 +6195,7 @@
             <div class="editor-row" style="margin-bottom:0;">
               <span class="stage-badge">${sIdx + 1}단계</span>
               <input type="text" class="ed-st-label" data-s="${sIdx}" value="${esc(st.label)}" style="width:110px;" />
-              <input type="text" class="ed-st-out" data-s="${sIdx}" value="${esc(st.outputName)}" placeholder="결과물명" style="width:155px;" />
+              <input type="text" class="ed-st-out" list="itemNameSuggestions" data-s="${sIdx}" value="${esc(st.outputName)}" placeholder="결과물명 (자동완성)" style="width:165px;" />
               <input type="number" min="1" class="ed-st-qty" data-s="${sIdx}" value="${st.outputQty}" style="width:64px;" />
               <span style="font-size:0.8rem;color:var(--text-secondary);">개 생산</span>
             </div>
@@ -2987,7 +6318,7 @@
     state.activeRecipeId = card.dataset.openRecipe;
     craftingPreviewIdx = -1;
     currentView = 'detail';
-    renderAll();
+    renderAll('recipe');
   });
 
   document.getElementById('btnBackToGallery').addEventListener('click', () => {
@@ -3009,7 +6340,38 @@
       currentSubTab = btn.dataset.subtab;
       document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
       document.querySelectorAll('.sub-panel').forEach(p => p.classList.toggle('active', p.id === `subpanel-${currentSubTab}`));
+      if (currentSubTab === 'market') renderMarketTab(true);
     });
+  });
+
+  document.getElementById('marketUseBulk').addEventListener('change', (e) => {
+    state.marketUseBulk = e.target.checked;
+    renderMarketTab(false);
+    saveState();
+  });
+  document.getElementById('marketUnitPrice').addEventListener('input', (e) => {
+    const recipe = getActiveRecipe();
+    const raw = e.target.value.trim();
+    state.marketPrices[recipe.id] = raw === '' ? '' : Math.max(0, Number(raw) || 0);
+    renderMarketTab(false);
+    saveState();
+  });
+  document.getElementById('marketBulkBonus').addEventListener('input', (e) => {
+    const raw = e.target.value.trim();
+    state.marketBulkBonus = raw === '' ? '' : Math.max(0, Number(raw) || 0);
+    renderMarketTab(false);
+    saveState();
+  });
+  document.getElementById('marketUseTax').addEventListener('change', (e) => {
+    state.marketUseTax = e.target.checked;
+    renderMarketTab(false);
+    saveState();
+  });
+  document.getElementById('marketTaxRate').addEventListener('input', (e) => {
+    const raw = e.target.value.trim();
+    state.marketTaxRate = raw === '' ? '' : Math.min(100, Math.max(0, Number(raw) || 0));
+    renderMarketTab(false);
+    saveState();
   });
 
   document.getElementById('targetSets').addEventListener('input', (e) => {
@@ -3240,8 +6602,8 @@
     if (e.target.classList.contains('ed-st-label')) draftRecipe.stages[s].label = e.target.value;
     else if (e.target.classList.contains('ed-st-out')) draftRecipe.stages[s].outputName = e.target.value;
     else if (e.target.classList.contains('ed-st-qty')) draftRecipe.stages[s].outputQty = Math.max(1, Number(e.target.value) || 1);
-    else if (e.target.classList.contains('ed-ing-name')) draftRecipe.stages[s].ingredients[i].name = e.target.value;
-    else if (e.target.classList.contains('ed-ing-qty')) draftRecipe.stages[s].ingredients[i].qty = Math.max(1, Number(e.target.value) || 1);
+    else if (e.target.classList.contains('ed-ing-name')) { draftRecipe.stages[s].ingredients[i].name = e.target.value; delete draftRecipe.stages[s].pattern; }
+    else if (e.target.classList.contains('ed-ing-qty')) { draftRecipe.stages[s].ingredients[i].qty = Math.max(1, Number(e.target.value) || 1); delete draftRecipe.stages[s].pattern; }
   });
 
   document.getElementById('editorStagesList').addEventListener('click', (e) => {
