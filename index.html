@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>노블시티 공업품 계산기 (0.6.2 ver)</title>
+<title>노블시티 공업품 계산기 (0.6.3 ver)</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css" />
 <style>
   :root {
@@ -1244,7 +1244,7 @@
   <header class="topbar">
     <div class="brand" id="brandHome" title="설계도 목록으로 이동">
       <h1>노블시티 공업품 계산기</h1>
-      <span class="ver-tag">0.6.2 ver</span>
+      <span class="ver-tag">0.6.3 ver</span>
     </div>
     <div class="topbar-right">
       <button id="btnOpenSettings">⚙️ 설정</button>
@@ -5691,6 +5691,79 @@
     return 1;
   }
 
+  const VALID_SUBTABS = ['market', 'materials', 'steps'];
+  let lastHandledHash = null;
+
+  function buildCurrentHash() {
+    if (currentNav === 'simulator') return '#simulator';
+    if (currentView === 'detail' && state.activeRecipeId) {
+      return `#detail/${encodeURIComponent(state.activeRecipeId)}/${currentSubTab}`;
+    }
+    return '#calculator';
+  }
+
+  function syncSubTabUI() {
+    document.querySelectorAll('.sub-tab-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.subtab === currentSubTab);
+    });
+    document.querySelectorAll('.sub-panel').forEach(p => {
+      p.classList.toggle('active', p.id === `subpanel-${currentSubTab}`);
+    });
+  }
+
+  function updateUrlHash(replace = false) {
+    const target = buildCurrentHash();
+    if (window.location.hash === target) {
+      lastHandledHash = target;
+      return;
+    }
+    lastHandledHash = target;
+    try {
+      if (replace) history.replaceState(null, '', target);
+      else history.pushState(null, '', target);
+    } catch {
+      window.location.hash = target;
+    }
+  }
+
+  function applyHashRoute() {
+    const rawHash = (window.location.hash || '').replace(/^#/, '');
+    if (!rawHash || rawHash === 'calculator') {
+      currentNav = 'calculator';
+      currentView = 'gallery';
+      return;
+    }
+    if (rawHash === 'simulator') {
+      currentNav = 'simulator';
+      return;
+    }
+    if (rawHash.startsWith('detail/')) {
+      const parts = rawHash.split('/');
+      let recipeId = '';
+      try { recipeId = decodeURIComponent(parts[1] || ''); } catch { recipeId = parts[1] || ''; }
+      const subtab = parts[2] || 'market';
+      const found = state.recipes.find(r => r.id === recipeId);
+      if (found) {
+        if (state.activeRecipeId !== found.id) craftingPreviewIdx = -1;
+        currentNav = 'calculator';
+        currentView = 'detail';
+        state.activeRecipeId = found.id;
+        currentSubTab = VALID_SUBTABS.includes(subtab) ? subtab : 'market';
+        return;
+      }
+    }
+    currentNav = 'calculator';
+    currentView = 'gallery';
+  }
+
+  function handleRouteChange() {
+    if (window.location.hash === lastHandledHash) return;
+    lastHandledHash = window.location.hash;
+    applyHashRoute();
+    syncSubTabUI();
+    renderAll('recipe');
+  }
+
   function updateViewVisibility() {
     document.querySelectorAll('.nav-item[data-nav]').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.nav === currentNav);
@@ -6291,6 +6364,7 @@
   document.getElementById('brandHome').addEventListener('click', () => {
     currentNav = 'calculator';
     currentView = 'gallery';
+    updateUrlHash();
     renderAll();
   });
 
@@ -6298,6 +6372,7 @@
     btn.addEventListener('click', () => {
       currentNav = btn.dataset.nav;
       if (currentNav === 'calculator') currentView = 'gallery';
+      updateUrlHash();
       renderAll();
     });
   });
@@ -6324,11 +6399,13 @@
     state.activeRecipeId = card.dataset.openRecipe;
     craftingPreviewIdx = -1;
     currentView = 'detail';
+    updateUrlHash();
     renderAll('recipe');
   });
 
   document.getElementById('btnBackToGallery').addEventListener('click', () => {
     currentView = 'gallery';
+    updateUrlHash();
     renderAll();
   });
 
@@ -6344,8 +6421,8 @@
   document.querySelectorAll('.sub-tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       currentSubTab = btn.dataset.subtab;
-      document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
-      document.querySelectorAll('.sub-panel').forEach(p => p.classList.toggle('active', p.id === `subpanel-${currentSubTab}`));
+      syncSubTabUI();
+      updateUrlHash();
       if (currentSubTab === 'market') renderMarketTab(true);
     });
   });
@@ -6665,7 +6742,8 @@
     state.recipes.push(copy);
     state.activeRecipeId = copy.id;
     document.getElementById('editorModal').classList.remove('open');
-    renderAll();
+    updateUrlHash();
+    renderAll('recipe');
     showToast('설계도를 복제했습니다.');
   });
 
@@ -6676,6 +6754,7 @@
     state.activeRecipeId = state.recipes[0].id;
     document.getElementById('editorModal').classList.remove('open');
     currentView = 'gallery';
+    updateUrlHash(true);
     renderAll();
     showToast('설계도를 삭제했습니다.');
   });
@@ -6707,11 +6786,19 @@
     }
     document.getElementById('editorModal').classList.remove('open');
     craftingPreviewIdx = -1;
-    renderAll();
+    updateUrlHash();
+    renderAll('recipe');
     showToast('설계도가 저장되었습니다.');
   });
 
-  renderAll();
+  window.addEventListener('hashchange', handleRouteChange);
+  window.addEventListener('popstate', handleRouteChange);
+
+  applyHashRoute();
+  syncSubTabUI();
+  if (window.location.hash) updateUrlHash(true);
+  else lastHandledHash = window.location.hash;
+  renderAll('recipe');
 })();
 </script>
 </body>
