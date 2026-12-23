@@ -1,352 +1,857 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="light">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>마인크래프트 다단계 공업품 제작 & 36칸 인벤토리 계산기</title>
+<title>노블시티 공업품 계산기 (0.2.2 ver)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css" />
 <style>
   :root {
-    --bg: #111418;
-    --surface: #1a1f26;
-    --surface-2: #222831;
-    --surface-3: #2a323e;
-    --border: #323b49;
-    --text: #e6edf3;
-    --text-muted: #9aa5b1;
-    --accent: #3fb950;
-    --accent-hover: #4cc75e;
-    --accent-dim: rgba(63, 185, 80, 0.14);
-    --blue: #58a6ff;
-    --blue-dim: rgba(88, 166, 255, 0.14);
-    --amber: #d29922;
-    --amber-dim: rgba(210, 153, 34, 0.14);
-    --red: #f85149;
-    --red-dim: rgba(248, 81, 73, 0.14);
-    --slot-bg: #1b2028;
-    --slot-border: #3b4452;
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-subtle: #f1f3f5;
+    --surface-hover: #e9ecef;
+    --border: #dfe3e8;
+    --border-strong: #c4cdd5;
+    --text: #1c2026;
+    --text-secondary: #5c6672;
+    --text-muted: #868e96;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --green: #16a34a;
+    --green-soft: #f0fdf4;
+    --amber: #b45309;
+    --amber-soft: #fffbeb;
+    --red: #dc2626;
+    --red-soft: #fef2f2;
+    --mc-bg: #c6c6c6;
+    --mc-slot: #8b8b8b;
+    --mc-slot-dark: #373737;
+    --mc-slot-light: #ffffff;
+    --inv-panel-bg: #f1f3f5;
+    --slot-bg: #ffffff;
+    --slot-border: #ced4da;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+    --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.08);
     --radius: 10px;
+    --radius-sm: 6px;
+    --topbar-h: 58px;
+    --sidebar-w: 210px;
+  }
+
+  [data-theme="dark"] {
+    --bg: #121417;
+    --surface: #1a1d22;
+    --surface-subtle: #22262d;
+    --surface-hover: #2b303a;
+    --border: #2e343f;
+    --border-strong: #434b59;
+    --text: #eceff4;
+    --text-secondary: #a6b0bd;
+    --text-muted: #76808f;
+    --primary: #4f86f7;
+    --primary-hover: #3b76f6;
+    --primary-soft: rgba(79, 134, 247, 0.14);
+    --green: #3fb950;
+    --green-soft: rgba(63, 185, 80, 0.14);
+    --amber: #e3b341;
+    --amber-soft: rgba(227, 179, 65, 0.14);
+    --red: #f85149;
+    --red-soft: rgba(248, 81, 73, 0.14);
+    --mc-bg: #2a2f38;
+    --mc-slot: #1c2026;
+    --mc-slot-dark: #0f1115;
+    --mc-slot-light: #3d4452;
+    --inv-panel-bg: #15181d;
+    --slot-bg: #1f242c;
+    --slot-border: #363d49;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
   }
 
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     background: var(--bg);
     color: var(--text);
     line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
   }
 
-  .container {
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: 20px 16px 60px;
+  [data-font="pixel"] body {
+    font-family: "Galmuri11", "Pretendard", -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: none;
+  }
+  [data-font="pixel"] button,
+  [data-font="pixel"] input,
+  [data-font="pixel"] select,
+  [data-font="pixel"] textarea {
+    font-family: "Galmuri11", "Pretendard", sans-serif;
   }
 
-  header {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 18px;
-    padding-bottom: 14px;
+  /* 상단 헤더 */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: var(--topbar-h);
+    background: var(--surface);
     border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
   }
-  header h1 {
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .brand h1 {
     margin: 0;
-    font-size: 1.35rem;
+    font-size: 1.12rem;
     font-weight: 700;
     letter-spacing: -0.02em;
   }
-  header .sub {
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    margin-top: 2px;
+  .ver-tag {
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 5px;
   }
-
-  .preset-bar {
+  .topbar-right {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
   }
 
-  select, input[type="text"], input[type="number"], textarea {
-    background: var(--surface-2);
+  /* 기본 버튼 & 입력 요소 */
+  button {
+    font-family: inherit;
+    font-size: 0.87rem;
+    font-weight: 600;
     color: var(--text);
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 7px;
-    padding: 7px 10px;
-    font-size: 0.92rem;
-    outline: none;
-    transition: border-color 0.15s;
+    border-radius: var(--radius-sm);
+    padding: 7px 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.12s, border-color 0.12s;
   }
-  select:focus, input:focus, textarea:focus {
-    border-color: var(--blue);
+  button:hover { background: var(--surface-subtle); border-color: var(--border-strong); }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  button.btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+  }
+  button.btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+
+  button.btn-subtle {
+    background: var(--surface-subtle);
+    border-color: var(--border);
+  }
+  button.btn-subtle:hover { background: var(--surface-hover); }
+
+  button.btn-danger {
+    color: var(--red);
+    background: var(--red-soft);
+    border-color: transparent;
+  }
+  button.btn-danger:hover { border-color: var(--red); }
+
+  button.btn-sm {
+    padding: 5px 10px;
+    font-size: 0.81rem;
+  }
+
+  input[type="text"], input[type="number"], select, textarea {
+    font-family: inherit;
+    font-size: 0.9rem;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 9px;
+    outline: none;
+    transition: border-color 0.12s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
   }
   input[type="number"] {
-    width: 82px;
     text-align: right;
   }
 
-  button {
-    cursor: pointer;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--text);
-    padding: 7px 12px;
-    border-radius: 7px;
-    font-size: 0.88rem;
-    font-weight: 600;
-    transition: background 0.15s, border-color 0.15s, transform 0.05s;
+  /* 전체 레이아웃 (사이드바 + 메인) */
+  .app-shell {
+    display: flex;
+    min-height: calc(100vh - var(--topbar-h));
   }
-  button:hover { background: var(--surface-3); border-color: #4b5563; }
-  button:active { transform: translateY(1px); }
-  button.primary {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #0b140d;
-  }
-  button.primary:hover { background: var(--accent-hover); }
-  button.blue {
-    background: var(--blue-dim);
-    border-color: rgba(88, 166, 255, 0.4);
-    color: var(--blue);
-  }
-  button.blue:hover { background: rgba(88, 166, 255, 0.24); }
-  button.amber {
-    background: var(--amber-dim);
-    border-color: rgba(210, 153, 34, 0.4);
-    color: #e3b341;
-  }
-  button.danger {
-    background: var(--red-dim);
-    border-color: rgba(248, 81, 73, 0.4);
-    color: var(--red);
-  }
-  button.danger:hover { background: rgba(248, 81, 73, 0.24); }
-  button.sm { padding: 4px 9px; font-size: 0.8rem; }
 
-  .card {
+  .sidebar {
+    width: var(--sidebar-w);
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .sidebar-section-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    padding: 6px 10px 4px;
+    letter-spacing: 0.03em;
+  }
+  .nav-item {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 9px 12px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+  }
+  .nav-item:hover {
+    background: var(--surface-subtle);
+    color: var(--text);
+  }
+  .nav-item.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .nav-item.placeholder {
+    color: var(--text-muted);
+    font-weight: 500;
+    cursor: default;
+  }
+  .nav-item.placeholder:hover { background: transparent; color: var(--text-muted); }
+
+  .main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 24px 28px 64px;
+    max-width: 1200px;
+  }
+
+  @media (max-width: 820px) {
+    .app-shell { flex-direction: column; }
+    .sidebar {
+      width: 100%;
+      flex-direction: row;
+      align-items: center;
+      overflow-x: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+    }
+    .sidebar-section-label { display: none; }
+    .nav-item { width: auto; white-space: nowrap; }
+    .main-content { padding: 18px 14px 56px; }
+  }
+
+  /* ===================== 아이템 이미지 & 단색 임시 이미지 ===================== */
+  .pixel-img {
+    image-rendering: pixelated;
+    object-fit: contain;
+    display: block;
+  }
+  .solid-placeholder {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+  }
+
+  /* ===================== 화면 1: 설계도 선택 갤러리 ===================== */
+  .gallery-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .category-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .category-label {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .custom-dropdown {
+    position: relative;
+    display: inline-block;
+  }
+  .dropdown-trigger {
+    min-width: 190px;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 0.93rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .dropdown-trigger .caret {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 10px;
+    margin-left: 8px;
+    border-left: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+  }
+  .dropdown-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    min-width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 30;
+  }
+  .dropdown-menu.open { display: flex; }
+  .dropdown-option {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    justify-content: space-between;
+    padding: 9px 12px;
+    background: var(--surface);
+    font-weight: 500;
+    color: var(--text);
+  }
+  .dropdown-option:last-child { border-bottom: none; }
+  .dropdown-option:hover { background: var(--surface-subtle); }
+  .dropdown-option.selected {
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  .btn-add-blueprint {
+    border-radius: 999px;
+    padding: 7px 16px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    font-size: 0.88rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .btn-add-blueprint:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  /* 0.2.1 ver: 한 줄에 4개 배치 + 컴팩트 크기 */
+  .blueprint-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 1024px) {
+    .blueprint-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 680px) {
+    .blueprint-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  }
+  @media (max-width: 400px) {
+    .blueprint-grid { grid-template-columns: 1fr; }
+  }
+
+  .blueprint-card {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 16px;
-    margin-bottom: 16px;
-  }
-
-  .target-grid {
-    display: grid;
-    grid-template-columns: 1.4fr 1fr;
-    gap: 16px;
+    padding: 12px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
     align-items: center;
+    gap: 9px;
+    transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+    box-shadow: var(--shadow-sm);
   }
-  @media (max-width: 860px) {
-    .target-grid { grid-template-columns: 1fr; }
+  .blueprint-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary);
+    box-shadow: var(--shadow-md);
+  }
+  .blueprint-thumb {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+  }
+  .blueprint-thumb img {
+    width: 68%;
+    height: 68%;
+  }
+  .blueprint-name {
+    font-size: 0.91rem;
+    font-weight: 700;
+    color: var(--text);
+    text-align: center;
+    line-height: 1.3;
+  }
+  .blueprint-meta {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: -5px;
   }
 
-  .target-inputs {
+  /* ===================== 화면 2: 상세 계산기 ===================== */
+  .detail-top-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-sm);
+  }
+  .detail-header-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .detail-header-grid { grid-template-columns: 1fr; }
+  }
+
+  .detail-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .detail-title {
+    margin: 0;
+    font-size: 1.32rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .qty-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    margin-top: 8px;
+    margin-bottom: 10px;
   }
-  .target-inputs .unit-group {
+  .qty-label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-right: 2px;
+  }
+  .qty-box {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    background: var(--surface-2);
+    gap: 4px;
+    background: var(--surface-subtle);
     border: 1px solid var(--border);
-    padding: 4px 8px;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
+    padding: 3px 8px;
   }
-  .target-inputs .unit-group input {
+  .qty-box input {
+    width: 66px;
     border: none;
     background: transparent;
-    padding: 3px 4px;
-    font-size: 1rem;
+    padding: 3px 2px;
     font-weight: 700;
-    color: var(--accent);
-    width: 72px;
+    font-size: 0.98rem;
   }
-  .target-inputs .unit-group input.total-in {
-    width: 92px;
-    color: var(--blue);
+  .qty-box input.total-input {
+    width: 82px;
+    color: var(--primary);
+  }
+  .qty-sep {
+    color: var(--text-muted);
+    font-weight: 700;
   }
 
-  .quick-btns {
+  .surplus-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    margin-left: auto;
+  }
+  .surplus-pill.has-surplus {
+    background: var(--amber-soft);
+    border-color: rgba(180, 83, 9, 0.3);
+    color: var(--amber);
+  }
+  .surplus-pill.clean {
+    background: var(--green-soft);
+    border-color: rgba(22, 163, 74, 0.28);
+    color: var(--green);
+  }
+
+  .quick-adjust-row {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-top: 10px;
+    margin-bottom: 10px;
+  }
+  .unit-footnote {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
   }
 
-  .summary-cards {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-  }
-  @media (max-width: 720px) {
-    .summary-cards { grid-template-columns: repeat(2, 1fr); }
-  }
-  .stat-box {
-    background: var(--surface-2);
+  /* 마인크래프트 조합창 미리보기 박스 */
+  .crafting-preview-box {
+    background: var(--surface-subtle);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 10px 12px;
+    padding: 12px 14px;
   }
-  .stat-label {
-    font-size: 0.78rem;
-    color: var(--text-muted);
+  .crafting-preview-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
   }
-  .stat-value {
-    font-size: 1.05rem;
+  .crafting-preview-title {
+    font-size: 0.82rem;
     font-weight: 700;
-    margin-top: 2px;
+    color: var(--text-secondary);
   }
-  .stat-sub {
-    font-size: 0.78rem;
-    color: var(--text-muted);
-    margin-top: 2px;
+  .crafting-stage-tabs {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .crafting-stage-btn {
+    padding: 2px 7px;
+    font-size: 0.73rem;
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--text-secondary);
+  }
+  .crafting-stage-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
   }
 
-  .tabs {
+  .mc-gui {
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 16px;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 10px;
+    background: var(--mc-bg);
+    border-radius: 6px;
+    border: 2px solid var(--border-strong);
+  }
+  .mc-grid-3x3 {
+    display: grid;
+    grid-template-columns: repeat(3, 42px);
+    gap: 3px;
+  }
+  .mc-slot {
+    width: 42px;
+    height: 42px;
+    background: var(--mc-slot);
+    border-top: 2px solid var(--mc-slot-dark);
+    border-left: 2px solid var(--mc-slot-dark);
+    border-right: 2px solid var(--mc-slot-light);
+    border-bottom: 2px solid var(--mc-slot-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 4px;
+    user-select: none;
+  }
+  .mc-slot.result-slot {
+    width: 48px;
+    height: 48px;
+  }
+  .mc-slot img {
+    width: 100%;
+    height: 100%;
+  }
+  .mc-slot-swatch {
+    width: 100%;
+    height: 100%;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mc-slot-cnt {
+    position: absolute;
+    right: 2px;
+    bottom: 1px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #ffffff;
+    text-shadow: 1px 1px 0 #000, -1px -1px 0 rgba(0, 0, 0, 0.5);
+  }
+  .mc-arrow {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--text-secondary);
+  }
+
+  /* 서브 탭 */
+  .sub-tabs {
+    display: flex;
+    gap: 4px;
     border-bottom: 1px solid var(--border);
-    padding-bottom: 10px;
+    margin-bottom: 18px;
   }
-  .tab-btn {
-    padding: 9px 16px;
-    font-size: 0.93rem;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text-muted);
+  .sub-tab-btn {
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    padding: 10px 18px;
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: -1px;
   }
-  .tab-btn.active {
-    background: var(--blue-dim);
-    border-color: var(--blue);
+  .sub-tab-btn:hover {
+    background: transparent;
     color: var(--text);
   }
+  .sub-tab-btn.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    font-weight: 700;
+  }
+  .sub-panel { display: none; }
+  .sub-panel.active { display: block; }
 
-  .tab-panel { display: none; }
-  .tab-panel.active { display: block; }
+  /* 화면 2: 시세 계산기 (미구현) */
+  .market-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    max-width: 640px;
+    box-shadow: var(--shadow-sm);
+  }
+  .market-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--amber);
+    background: var(--amber-soft);
+    padding: 4px 10px;
+    border-radius: 5px;
+    margin-bottom: 14px;
+  }
+  .market-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 14px;
+  }
+  @media (max-width: 560px) {
+    .market-grid { grid-template-columns: 1fr; }
+  }
+  .market-stat {
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .market-stat-label {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+  }
+  .market-stat-val {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--text-muted);
+  }
 
-  .toolbar {
+  /* 화면 2-1: 재료 목록 */
+  .panel-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+  }
+  .panel-toolbar {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
   }
-
-  .progress-wrap {
-    flex: 1;
-    min-width: 220px;
+  .progress-group {
     display: flex;
     align-items: center;
     gap: 10px;
-  }
-  .progress-bar {
     flex: 1;
-    height: 10px;
-    background: var(--surface-2);
+    min-width: 220px;
+  }
+  .progress-track {
+    flex: 1;
+    max-width: 240px;
+    height: 8px;
+    background: var(--surface-subtle);
     border-radius: 999px;
     overflow: hidden;
     border: 1px solid var(--border);
   }
-  .progress-fill {
+  .progress-bar {
     height: 100%;
-    background: var(--accent);
+    background: var(--green);
     width: 0%;
     transition: width 0.2s;
   }
 
-  .table-wrap {
-    overflow-x: auto;
-  }
+  .table-wrap { overflow-x: auto; }
   table {
     width: 100%;
     border-collapse: collapse;
     font-size: 0.9rem;
   }
   th, td {
-    padding: 10px 10px;
+    padding: 11px 10px;
     border-bottom: 1px solid var(--border);
     text-align: left;
     vertical-align: middle;
   }
   th {
-    background: var(--surface-2);
-    color: var(--text-muted);
-    font-weight: 600;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    background: var(--surface-subtle);
     white-space: nowrap;
   }
-  tr.checked-row {
-    opacity: 0.5;
-  }
-  tr.checked-row td:nth-child(2) {
-    text-decoration: line-through;
-  }
+  tr.done-row { opacity: 0.48; }
+  tr.done-row .item-label-text { text-decoration: line-through; }
 
-  .item-badge {
+  .item-cell {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 9px;
     font-weight: 600;
   }
-  .dot {
-    width: 11px;
-    height: 11px;
-    border-radius: 3px;
-    display: inline-block;
+  .item-icon-slot {
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
+    overflow: hidden;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
   }
-  .stack-main {
+  .item-icon-slot img {
+    width: 22px;
+    height: 22px;
+  }
+  .qty-main {
     font-weight: 700;
-    font-size: 0.96rem;
-    color: var(--text);
+    font-size: 0.94rem;
   }
-  .stack-main.accent { color: var(--accent); }
-  .stack-main.zero { color: var(--text-muted); }
-  .stack-sub {
-    font-size: 0.78rem;
-    color: var(--text-muted);
+  .qty-main.accent { color: var(--green); }
+  .qty-main.muted { color: var(--text-muted); }
+  .qty-sub {
     display: block;
+    font-size: 0.77rem;
+    color: var(--text-muted);
+    margin-top: 1px;
   }
-
-  .own-input {
+  .own-inputs {
     display: inline-flex;
     align-items: center;
     gap: 4px;
     white-space: nowrap;
   }
-  .own-input input {
-    width: 58px;
+  .own-inputs input {
+    width: 56px;
     padding: 4px 6px;
     font-size: 0.85rem;
   }
-  .own-input span {
-    font-size: 0.78rem;
-    color: var(--text-muted);
+  .own-inputs span {
+    font-size: 0.79rem;
+    color: var(--text-secondary);
   }
 
+  /* 화면 2-2: 제작 순서 */
+  .stage-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
   .stage-card {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 16px;
-    margin-bottom: 18px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
   }
-  .stage-card.done-stage {
-    border-color: rgba(63, 185, 80, 0.55);
+  .stage-card.completed {
+    border-color: var(--green);
   }
-  .stage-header {
+  .stage-head {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -356,86 +861,56 @@
     border-bottom: 1px solid var(--border);
     margin-bottom: 14px;
   }
-  .stage-title-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .stage-pill {
-    font-size: 0.76rem;
+  .stage-badge {
+    font-size: 0.75rem;
     font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 999px;
-    background: var(--blue-dim);
-    color: var(--blue);
+    padding: 2px 8px;
+    border-radius: 5px;
+    background: var(--primary-soft);
+    color: var(--primary);
   }
-  .stage-pill.final {
-    background: var(--accent-dim);
-    color: var(--accent);
+  .stage-badge.final {
+    background: var(--green-soft);
+    color: var(--green);
   }
-  .stage-name {
-    font-size: 1.08rem;
-    font-weight: 700;
-  }
-  .stage-meta {
-    font-size: 0.83rem;
-    color: var(--text-muted);
-    margin-top: 4px;
-  }
-
-  .stage-body {
+  .stage-body-grid {
     display: grid;
     grid-template-columns: 1fr 1.15fr;
-    gap: 18px;
+    gap: 20px;
     align-items: start;
   }
   @media (max-width: 960px) {
-    .stage-body { grid-template-columns: 1fr; }
+    .stage-body-grid { grid-template-columns: 1fr; }
   }
 
-  .cycle-box {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 12px;
+  .cycle-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin-bottom: 12px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
   }
-  .cycle-controls {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .inv-toggle {
+  .inv-mode-bar {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
-  .inv-toggle button.active {
-    background: var(--accent-dim);
-    border-color: var(--accent);
-    color: var(--accent);
+  .inv-mode-btn.active {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--primary);
   }
-
-  .inv-panel {
-    background: #14181e;
+  .inv-box {
+    background: var(--inv-panel-bg);
     border: 1px solid var(--border);
-    border-radius: 9px;
+    border-radius: 8px;
     padding: 12px;
-  }
-  .inv-label {
-    font-size: 0.76rem;
-    color: var(--text-muted);
-    margin-bottom: 6px;
-    display: flex;
-    justify-content: space-between;
   }
   .inv-grid {
     display: grid;
@@ -445,43 +920,39 @@
   .inv-hotbar {
     margin-top: 8px;
     padding-top: 8px;
-    border-top: 1px dashed var(--border);
+    border-top: 1px dashed var(--border-strong);
   }
-  .slot {
+  .inv-slot {
     aspect-ratio: 1 / 1;
     background: var(--slot-bg);
     border: 1px solid var(--slot-border);
-    border-radius: 5px;
+    border-radius: 4px;
     position: relative;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 2px;
+    padding: 3px;
     overflow: hidden;
     user-select: none;
   }
-  .slot.filled {
-    border-width: 1.5px;
+  .inv-slot.filled { border-width: 1.5px; }
+  .inv-slot img {
+    width: 82%;
+    height: 82%;
   }
-  .slot-abbr {
-    font-size: 0.66rem;
-    font-weight: 700;
-    line-height: 1.1;
-    text-align: center;
-    word-break: keep-all;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .inv-slot-swatch {
+    width: 100%;
+    height: 100%;
+    border-radius: 3px;
   }
-  .slot-qty {
+  .inv-slot-qty {
     position: absolute;
-    right: 3px;
+    right: 2px;
     bottom: 1px;
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     font-weight: 800;
-    text-shadow: 0 1px 2px #000;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
   }
   .inv-legend {
     display: flex;
@@ -489,23 +960,111 @@
     gap: 6px;
     margin-top: 10px;
   }
-  .legend-chip {
+  .legend-item {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: var(--surface-2);
+    font-size: 0.79rem;
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 4px 8px;
-    font-size: 0.8rem;
+    border-radius: 5px;
+    padding: 3px 8px;
+  }
+  .legend-icon {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .legend-icon img { width: 100%; height: 100%; }
+
+  /* 시뮬레이터 */
+  .placeholder-page {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 48px 24px;
+    text-align: center;
+    color: var(--text-secondary);
   }
 
-  .editor-stage {
-    background: var(--surface-2);
+  /* 모달 (설정 / 레시피 편집) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 9px;
+    border-radius: var(--radius);
+    width: 100%;
+    max-width: 760px;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-md);
+  }
+  .modal.modal-sm { max-width: 540px; }
+  .modal-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-header h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+  .modal-body {
+    padding: 18px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .modal-footer {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .setting-group {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    background: var(--surface-subtle);
+  }
+  .setting-group h3 {
+    margin: 0 0 6px;
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+  .setting-desc {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin: 0 0 10px;
+  }
+  .editor-stage-box {
+    border: 1px solid var(--border);
+    border-radius: 8px;
     padding: 12px;
-    margin-bottom: 12px;
+    background: var(--surface-subtle);
+    margin-bottom: 10px;
   }
   .editor-row {
     display: flex;
@@ -514,229 +1073,345 @@
     gap: 8px;
     margin-bottom: 8px;
   }
-  .ing-list {
+  .editor-ings {
+    padding-left: 12px;
+    border-left: 2px solid var(--border-strong);
     display: flex;
     flex-direction: column;
     gap: 6px;
     margin-top: 8px;
-    padding-left: 10px;
-    border-left: 2px solid var(--border);
   }
-  .notice {
-    font-size: 0.83rem;
-    padding: 9px 12px;
-    border-radius: 8px;
-    background: var(--amber-dim);
-    border: 1px solid rgba(210, 153, 34, 0.35);
-    color: #e3b341;
-    margin-top: 8px;
-  }
-  .export-box {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 12px;
-    margin-bottom: 12px;
-  }
+
   .toast {
     position: fixed;
-    right: 18px;
-    bottom: 18px;
-    background: #1f2937;
-    color: #fff;
-    border: 1px solid var(--accent);
+    right: 20px;
+    bottom: 20px;
+    background: #1c2026;
+    color: #ffffff;
     padding: 10px 16px;
     border-radius: 8px;
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     font-weight: 600;
+    box-shadow: var(--shadow-md);
     opacity: 0;
     pointer-events: none;
-    transform: translateY(10px);
-    transition: opacity 0.2s, transform 0.2s;
-    z-index: 999;
+    transform: translateY(8px);
+    transition: opacity 0.18s, transform 0.18s;
+    z-index: 200;
   }
-  .toast.show {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  .toast.show { opacity: 1; transform: translateY(0); }
 </style>
 </head>
 <body>
-<div class="container">
-  <header>
-    <div>
-      <h1>마인크래프트 다단계 공업품 제작 계산기</h1>
-      <div class="sub">셋(스택) 단위 대량 생산 · 단계별 36칸 인벤토리 최적 배치 · 모든 공업품 레시피 대응</div>
+
+  <!-- 상단 바 -->
+  <header class="topbar">
+    <div class="brand" id="brandHome" title="설계도 목록으로 이동">
+      <h1>노블시티 공업품 계산기</h1>
+      <span class="ver-tag">0.2.2 ver</span>
     </div>
-    <div class="preset-bar">
-      <label for="recipeSelect" style="font-size:0.85rem;color:var(--text-muted);">공업품 선택</label>
-      <select id="recipeSelect"></select>
-      <button id="btnNewRecipe" class="blue">+ 새 공업품</button>
+    <div class="topbar-right">
+      <button id="btnOpenSettings">⚙️ 설정</button>
     </div>
   </header>
 
-  <section class="card">
-    <div class="target-grid">
-      <div>
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-          <strong id="targetTitle" style="font-size:1.05rem;">목표 완성품 수량</strong>
-          <label style="font-size:0.82rem;color:var(--text-muted);">
-            완성품 1셋 기준
-            <select id="finalStackSize" style="padding:3px 6px;font-size:0.82rem;margin-left:4px;">
-              <option value="64">64개</option>
-              <option value="16">16개</option>
-              <option value="1">1개</option>
-            </select>
-          </label>
-        </div>
+  <div class="app-shell">
+    <!-- 좌측 사이드바 -->
+    <aside class="sidebar">
+      <div class="sidebar-section-label">메뉴</div>
+      <button class="nav-item active" data-nav="calculator">공업품 계산기</button>
+      <button class="nav-item" data-nav="simulator">시뮬레이터</button>
+      <button class="nav-item placeholder" disabled>추후 추가 예정</button>
+    </aside>
 
-        <div class="target-inputs">
-          <div class="unit-group">
-            <input type="number" id="targetSets" min="0" value="54" />
-            <span>셋</span>
+    <!-- 메인 영역 -->
+    <main class="main-content">
+
+      <!-- 화면 1: 설계도 선택 갤러리 -->
+      <section id="view-gallery">
+        <div class="gallery-controls">
+          <div class="category-row">
+            <span class="category-label">종류</span>
+            <div class="custom-dropdown" id="categoryDropdown">
+              <button type="button" class="dropdown-trigger" id="categoryTrigger">
+                <span id="categoryCurrentLabel">광물 설계도</span>
+                <span class="caret">▼</span>
+              </button>
+              <div class="dropdown-menu" id="categoryMenu"></div>
+            </div>
           </div>
-          <span style="color:var(--text-muted);font-weight:700;">+</span>
-          <div class="unit-group">
-            <input type="number" id="targetRem" min="0" value="0" />
-            <span>개</span>
-          </div>
-          <span style="color:var(--text-muted);font-weight:700;">=</span>
-          <div class="unit-group">
-            <span>총</span>
-            <input type="number" id="targetTotal" class="total-in" min="1" value="3456" />
-            <span>개</span>
-          </div>
+          <button type="button" class="btn-add-blueprint" id="btnAddBlueprint">+ 새 설계도 추가</button>
         </div>
 
-        <div class="quick-btns">
-          <button class="sm" data-add-sets="-1">-1셋</button>
-          <button class="sm" data-add-sets="1">+1셋</button>
-          <button class="sm" data-add-sets="10">+10셋</button>
-          <button class="sm blue" data-set-sets="27">셜커 1개 (27셋)</button>
-          <button class="sm primary" data-set-sets="54">큰 상자 1개 (54셋)</button>
-          <button class="sm blue" data-set-sets="108">큰 상자 2개 (108셋)</button>
-          <button class="sm amber" id="btnBestMultiple">여분 0 배수 맞추기</button>
-        </div>
-      </div>
+        <div class="blueprint-grid" id="blueprintGrid"></div>
+      </section>
 
-      <div class="summary-cards" id="summaryCards"></div>
-    </div>
-  </section>
+      <!-- 화면 2: 상세 계산기 -->
+      <section id="view-detail" style="display:none;">
+        <div class="detail-top-card">
+          <div class="detail-header-grid">
+            <!-- 좌측: 아이템명 + 수량 입력 + 빠른 조절 -->
+            <div>
+              <div class="detail-title-row">
+                <button class="btn-sm btn-subtle" id="btnBackToGallery">← 목록</button>
+                <h2 class="detail-title" id="detailItemTitle">프리미엄 스마트폰</h2>
+                <button class="btn-sm" id="btnOpenRecipeEditor">⚙️ 레시피 편집</button>
+              </div>
 
-  <nav class="tabs">
-    <button class="tab-btn active" data-tab="raw">1. 원재료 파밍 리스트</button>
-    <button class="tab-btn" data-tab="stages">2. 단계별 제작 &amp; 36칸 인벤토리 배치</button>
-    <button class="tab-btn" data-tab="editor">3. 레시피 편집기 &amp; 백업</button>
-  </nav>
+              <div class="qty-row">
+                <span class="qty-label">수량:</span>
+                <div class="qty-box">
+                  <input type="number" id="targetSets" min="0" value="36" />
+                  <span>셋</span>
+                </div>
+                <span class="qty-sep">+</span>
+                <div class="qty-box">
+                  <input type="number" id="targetRem" min="0" value="0" />
+                  <span>개</span>
+                </div>
+                <span class="qty-sep">=</span>
+                <div class="qty-box">
+                  <span style="font-size:0.82rem;color:var(--text-secondary);">총</span>
+                  <input type="number" id="targetTotal" class="total-input" min="1" value="2304" />
+                  <span>개</span>
+                </div>
 
-  <section id="tab-raw" class="tab-panel active">
-    <div class="card">
-      <div class="toolbar">
-        <div class="progress-wrap">
-          <strong style="font-size:0.88rem;white-space:nowrap;">파밍 체크</strong>
-          <div class="progress-bar"><div class="progress-fill" id="rawProgressFill"></div></div>
-          <span id="rawProgressText" style="font-size:0.83rem;color:var(--text-muted);white-space:nowrap;">0 / 0</span>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button id="btnCopyRaw" class="blue sm">파밍 목록 복사</button>
-          <button id="btnResetOwnedRaw" class="sm">보유량·체크 초기화</button>
-        </div>
-      </div>
+                <div class="surplus-pill" id="surplusPill" title="클릭하면 여분이 0이 되는 배수로 맞춥니다" style="cursor:pointer;">
+                  <span>잉여 중간재</span>
+                  <strong id="surplusCount">0개</strong>
+                </div>
+              </div>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th style="width:42px;text-align:center;">완료</th>
-              <th>원재료명</th>
-              <th>1셋 크기</th>
-              <th>총 필요량</th>
-              <th>보유량 차감 (셋 / 개)</th>
-              <th>추가 파밍 필요량</th>
-              <th>보관 상자 환산</th>
-            </tr>
-          </thead>
-          <tbody id="rawTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
+              <div class="quick-adjust-row">
+                <button class="btn-sm" data-delta-sets="-9">-1줄</button>
+                <button class="btn-sm" data-delta-sets="-1">-1셋</button>
+                <button class="btn-sm" data-delta-sets="1">+1셋</button>
+                <button class="btn-sm" data-delta-sets="9">+1줄</button>
+                <button class="btn-sm btn-primary" data-delta-sets="54">+1상자</button>
+                <button class="btn-sm btn-subtle" id="btnSetOneChest">1상자(54셋)</button>
+                <button class="btn-sm btn-subtle" id="btnAlignZeroSurplus">여분 0 맞추기</button>
+              </div>
 
-  <section id="tab-stages" class="tab-panel">
-    <div class="card" style="padding:12px 16px;">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
-        <div style="font-size:0.88rem;color:var(--text-muted);">
-          <strong style="color:var(--text);">1차 공업품 → 최종 완성품</strong> 순서대로, 각 단계에서 인벤토리 36칸을 최대 효율 비율로 꽉 채워 반복 제작하도록 설계되었습니다.
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button id="btnResetCycles" class="sm">진행 사이클 초기화</button>
-          <button id="btnResetOwnedStage" class="sm">중간재 보유량 초기화</button>
-        </div>
-      </div>
-    </div>
-    <div id="stagesContainer"></div>
-  </section>
+              <div class="unit-footnote">
+                <span>* 1상자 = 6줄, 1줄 = 9셋, 1셋 = <span id="footnoteStackSize">64</span>개</span>
+                <span id="targetChestSummary" style="font-weight:600;color:var(--text-secondary);"></span>
+              </div>
+            </div>
 
-  <section id="tab-editor" class="tab-panel">
-    <div class="card">
-      <div class="toolbar">
-        <div>
-          <strong style="font-size:1rem;">공업품 레시피 편집기</strong>
-          <div style="font-size:0.82rem;color:var(--text-muted);">
-            1차 → 2차 → … → 최종 완성품 순서로 단계를 구성하세요. 이전 단계의 결과물 이름을 다음 단계 재료명으로 입력하면 자동으로 연결됩니다.
+            <!-- 우측: 마인크래프트 조합창 미리보기 -->
+            <div class="crafting-preview-box">
+              <div class="crafting-preview-head">
+                <span class="crafting-preview-title">마인크래프트 조합창</span>
+                <div class="crafting-stage-tabs" id="craftingStageTabs"></div>
+              </div>
+              <div class="mc-gui" id="mcCraftingGui"></div>
+            </div>
           </div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button id="btnDuplicateRecipe" class="sm">현재 레시피 복제</button>
-          <button id="btnDeleteRecipe" class="danger sm">현재 레시피 삭제</button>
-          <button id="btnResetDefault" class="amber sm">내장 프리셋 전체 복구</button>
+
+        <!-- 화면 2 서브 탭 -->
+        <div class="sub-tabs">
+          <button class="sub-tab-btn" data-subtab="market">시세 계산기</button>
+          <button class="sub-tab-btn active" data-subtab="materials">재료 목록</button>
+          <button class="sub-tab-btn" data-subtab="steps">제작 순서</button>
+        </div>
+
+        <!-- 화면 2 (시세 계산기 - 미구현 상태) -->
+        <div class="sub-panel" id="subpanel-market">
+          <div class="market-card">
+            <div class="market-banner">🚧 미구현 · 추후 업데이트 예정</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+              <strong id="marketItemName" style="font-size:1.1rem;">프리미엄 스마트폰</strong>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-size:0.86rem;color:var(--text-secondary);">현재 시세:</span>
+                <input type="number" value="130" style="width:74px;" disabled />
+                <span style="font-size:0.86rem;font-weight:700;">%</span>
+              </div>
+            </div>
+            <div class="market-grid">
+              <div class="market-stat" style="grid-column: 1 / -1;">
+                <div class="market-stat-label">총 수익 (목표 수량 기준)</div>
+                <div class="market-stat-val">계산 기능 준비 중</div>
+              </div>
+              <div class="market-stat">
+                <div class="market-stat-label">일반 판매</div>
+                <div class="market-stat-val">개당 XX / 총 XX</div>
+              </div>
+              <div class="market-stat">
+                <div class="market-stat-label">대량 상점</div>
+                <div class="market-stat-val">개당 XX / 총 XX</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 화면 2-1: 재료 목록 -->
+        <div class="sub-panel active" id="subpanel-materials">
+          <div class="panel-card">
+            <div class="panel-toolbar">
+              <div class="progress-group">
+                <strong style="font-size:0.95rem;">재료 목록</strong>
+                <span style="font-size:0.82rem;color:var(--text-secondary);">완성도</span>
+                <div class="progress-track"><div class="progress-bar" id="rawProgressBar"></div></div>
+                <span id="rawProgressLabel" style="font-size:0.82rem;font-weight:600;color:var(--text-secondary);">0/0 (0%)</span>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn-sm btn-subtle" id="btnCopyMaterials">파밍 목록 복사</button>
+                <button class="btn-sm" id="btnResetMaterials">보유량·체크 초기화</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:48px;text-align:center;">완료</th>
+                    <th>원재료명</th>
+                    <th>총 필요량</th>
+                    <th>보유량 차감 (셋 / 개)</th>
+                    <th>추가 필요량</th>
+                    <th style="width:92px;">필요 칸 수</th>
+                  </tr>
+                </thead>
+                <tbody id="materialsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 화면 2-2: 제작 순서 -->
+        <div class="sub-panel" id="subpanel-steps">
+          <div class="stage-toolbar">
+            <div style="font-size:0.86rem;color:var(--text-secondary);">
+              1차 공업품부터 완성품까지 단계별 36칸 인벤토리 최적 배치 순서입니다.
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn-sm" id="btnResetCycles">진행 횟수 초기화</button>
+              <button class="btn-sm" id="btnResetStageOwned">중간재 보유량 초기화</button>
+            </div>
+          </div>
+          <div id="stagesContainer"></div>
+        </div>
+      </section>
+
+      <!-- 사이드바: 시뮬레이터 (미구현 안내) -->
+      <section id="view-simulator" style="display:none;">
+        <div class="placeholder-page">
+          <h2 style="margin:0 0 8px;font-size:1.15rem;color:var(--text);">시뮬레이터</h2>
+          <p style="margin:0;font-size:0.9rem;">추후 업데이트에서 추가될 예정입니다.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 설정 모달 -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>⚙️ 설정</h2>
+        <button class="btn-sm" data-close-modal="settingsModal">닫기</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-group">
+          <h3>화면 테마</h3>
+          <p class="setting-desc">라이트 모드와 다크 모드를 전환할 수 있습니다.</p>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-sm" id="btnThemeLight">☀️ 라이트 모드</button>
+            <button class="btn-sm" id="btnThemeDark">🌙 다크 모드</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <h3>글꼴 설정</h3>
+          <p class="setting-desc">기본 가독성 글꼴과 마인크래프트 인게임 스타일 픽셀 글꼴(Galmuri11)을 전환할 수 있습니다.</p>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-sm" id="btnFontDefault">기본 글꼴</button>
+            <button class="btn-sm" id="btnFontPixel">인게임 픽셀 글꼴</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <h3>HTML 파일에 레시피 영구 고정 (GitHub 배포용)</h3>
+          <p class="setting-desc">현재 등록된 모든 설계도가 기본 프리셋으로 고정된 새 <code>index.html</code> 파일을 다운로드합니다.</p>
+          <button class="btn-primary btn-sm" id="btnDownloadFixedHtml">고정된 index.html 다운로드</button>
+        </div>
+
+        <div class="setting-group">
+          <h3>JSON 백업 및 불러오기</h3>
+          <p class="setting-desc">전체 설계도를 백업하거나 개별·전체 JSON 파일을 불러올 수 있습니다.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+            <button class="btn-sm" id="btnDownloadAllJson">전체 JSON 다운로드</button>
+            <button class="btn-sm" id="btnCopyAllJson">전체 JSON 복사</button>
+            <button class="btn-sm" id="btnLoadJsonFile">JSON 파일 불러오기</button>
+            <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" />
+          </div>
+          <textarea id="jsonTextArea" rows="4" style="width:100%;font-family:monospace;font-size:0.8rem;" placeholder="여기에 JSON을 붙여넣고 아래 버튼을 누르세요."></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+            <button class="btn-sm btn-danger" id="btnRestoreDefaults">내장 프리셋 초기화</button>
+            <button class="btn-sm btn-primary" id="btnImportJsonText">텍스트 JSON 적용</button>
+          </div>
         </div>
       </div>
-
-      <div class="editor-row" style="margin-bottom:14px;">
-        <label style="font-size:0.88rem;font-weight:600;">공업품 세트 이름:</label>
-        <input type="text" id="editRecipeName" style="width:260px;" />
-        <button id="btnAddStage" class="blue sm">+ 제작 단계 추가</button>
-        <button id="btnSaveRecipe" class="primary">변경사항 저장 및 적용</button>
-      </div>
-
-      <div id="editorStagesWrap"></div>
     </div>
+  </div>
 
-    <div class="card">
-      <div class="export-box">
-        <strong style="font-size:0.98rem;color:var(--accent);">HTML 파일에 현재 레시피 영구 고정 (GitHub 배포용)</strong>
-        <div style="font-size:0.82rem;color:var(--text-muted);margin:4px 0 10px;">
-          코드를 직접 수정할 필요 없이, 지금 등록된 모든 레시피가 기본 프리셋으로 고정된 새 <code>index.html</code> 파일을 바로 다운로드합니다. GitHub 저장소에 덮어쓰기만 하면 모든 기기에 즉시 반영됩니다.
+  <!-- 레시피 편집 / 추가 모달 (텍스트 전용 · 아이템 이미지 미출력) -->
+  <div class="modal-backdrop" id="editorModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="editorModalTitle">레시피 편집</h2>
+        <button class="btn-sm" data-close-modal="editorModal">닫기</button>
+      </div>
+      <div class="modal-body">
+        <div class="editor-row">
+          <label style="font-size:0.85rem;font-weight:700;">설계도 이름</label>
+          <input type="text" id="edName" style="width:200px;" />
+          <label style="font-size:0.85rem;font-weight:700;">종류</label>
+          <select id="edCategory">
+            <option value="광물 설계도">광물 설계도</option>
+            <option value="농작물 설계도">농작물 설계도</option>
+            <option value="기타 설계도">기타 설계도</option>
+          </select>
+          <label style="font-size:0.85rem;font-weight:700;">1셋 기준</label>
+          <select id="edStackSize">
+            <option value="64">64개</option>
+            <option value="16">16개</option>
+            <option value="1">1개</option>
+          </select>
         </div>
-        <button id="btnDownloadFixedHtml" class="primary">현재 레시피가 고정된 index.html 다운로드</button>
-      </div>
 
-      <strong style="font-size:0.98rem;">JSON 백업 / 개별 공유 / 불러오기</strong>
-      <div style="font-size:0.82rem;color:var(--text-muted);margin:4px 0 10px;">
-        개별 레시피는 공업품 이름으로, 전체 백업은 개수와 날짜가 포함된 이름으로 저장됩니다. 불러오기는 단일 레시피 JSON(추가/갱신)과 전체 배열 JSON(전체 교체)을 모두 지원합니다.
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <span style="font-size:0.8rem;color:var(--text-secondary);">이전 단계 결과물 이름을 다음 단계 재료명으로 입력하면 자동 연결됩니다.</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn-sm" id="btnDownloadSingleJson">이 레시피 JSON 저장</button>
+            <button class="btn-sm" id="btnEdAddStage">+ 단계 추가</button>
+          </div>
+        </div>
+
+        <div id="editorStagesList"></div>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
-        <button id="btnDownloadSingleJson" class="blue sm">현재 레시피만 JSON 다운로드</button>
-        <button id="btnDownloadAllJson" class="sm">전체 레시피 JSON 다운로드</button>
-        <button id="btnExportJson" class="sm">전체 JSON 복사</button>
-        <button id="btnLoadJsonFile" class="amber sm">JSON 파일 선택해서 불러오기</button>
-        <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" />
-        <button id="btnImportJson" class="primary sm">아래 텍스트 JSON 불러오기</button>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <div style="display:flex;gap:6px;">
+          <button class="btn-sm" id="btnEdDuplicate">복제</button>
+          <button class="btn-sm btn-danger" id="btnEdDelete">삭제</button>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-sm" data-close-modal="editorModal">취소</button>
+          <button class="btn-sm btn-primary" id="btnEdSave">저장 및 적용</button>
+        </div>
       </div>
-      <textarea id="jsonArea" rows="6" style="width:100%;font-family:monospace;font-size:0.82rem;" placeholder="여기에 단일 레시피 JSON 또는 전체 레시피 배열 JSON을 붙여넣고 불러오기를 누르세요."></textarea>
     </div>
-  </section>
-</div>
+  </div>
 
-<div id="toast" class="toast"></div>
+  <div class="toast" id="toast"></div>
 
-<!-- 기본 프리셋 데이터 (HTML 영구 고정 시 자동 갱신됨) -->
-<script id="default-recipes-data" type="application/json" data-preset-version="20261222_5recipes">
+<!-- 기본 프리셋 데이터 -->
+<script id="default-recipes-data" type="application/json" data-preset-version="0.2.2_20261223">
 [
   {
     "id": "premium_smartphone",
     "name": "프리미엄 스마트폰",
+    "category": "광물 설계도",
     "finalStackSize": 64,
     "stages": [
       {
@@ -852,6 +1527,7 @@
   {
     "id": "recipe_1797913051395",
     "name": "다이아몬드 반지",
+    "category": "광물 설계도",
     "finalStackSize": 64,
     "stages": [
       {
@@ -971,6 +1647,7 @@
   {
     "id": "recipe_1797936095243",
     "name": "전기 자동차",
+    "category": "광물 설계도",
     "finalStackSize": 64,
     "stages": [
       {
@@ -1086,6 +1763,7 @@
   {
     "id": "recipe_1797937321132",
     "name": "스위스 명품 시계",
+    "category": "광물 설계도",
     "finalStackSize": 64,
     "stages": [
       {
@@ -1197,6 +1875,7 @@
   {
     "id": "recipe_1797937707126",
     "name": "AI 반도체",
+    "category": "광물 설계도",
     "finalStackSize": 64,
     "stages": [
       {
@@ -1308,15 +1987,70 @@
 ]
 </script>
 
+<!-- 아이템 이미지 매핑 테이블 (추후 인게임 이미지 경로 또는 Data URL 등록) -->
+<script id="item-images-data" type="application/json">
+{
+  "실리콘 웨이퍼": "images/wafer.png",
+  "반도체 칩": "images/chip.png",
+  "메인보드 조립": "images/motherboard.png",
+  "프리미엄 스마트폰": "images/smartphone.png",
+  "정선 다이아": "images/rough_diamond.png",
+  "브릴리언트 컷": "images/brilliant_cut.png",
+  "세팅 세공": "images/setting_work.png",
+  "다이아몬드 반지": "images/diamond_ring.png",
+  "리튬 셀": "images/lithium_cell.png",
+  "배터리 팩": "images/battery_pack.png",
+  "섀시-구동부": "images/chassis.png",
+  "전기 자동차": "images/ev_car.png",
+  "금 케이스": "images/gold_case.png",
+  "무브먼트 기어": "images/movement_gear.png",
+  "조립 무브먼트": "images/assembled_movement.png",
+  "스위스 명품 시계": "images/luxury_watch.png",
+  "고순도 웨이퍼": "images/pure_wafer.png",
+  "고집적 AI 칩": "images/ai_chip.png",
+  "GPU 보드": "images/gpu_board.png",
+  "AI 반도체 서버": "images/ai_server.png",
+  "AI 반도체": "images/ai_server.png",
+  "크리스탈": "images/crystal.png",
+  "플라스틱": "images/plastic.png",
+  "석탄": "images/coal.png",
+  "철": "images/iron_ingot.png",
+  "철 주괴": "images/iron_ingot.png",
+  "철 조각": "images/iron_nugget.png",
+  "금": "images/gold_ingot.png",
+  "금 주괴": "images/gold_ingot.png",
+  "금 조각": "images/gold_nugget.png",
+  "다이아몬드": "images/diamond.png",
+  "에메랄드": "images/emerald.png",
+  "청금석": "images/lapis_lazuli.png"
+}
+</script>
+
 <script>
 (() => {
-  // 초기 DOM 상태 스냅샷 (HTML 영구 고정 내보내기용)
   const INITIAL_HTML_SNAPSHOT = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 
-  const STORAGE_KEY = 'mc_industrial_calc_v5';
+  const STORAGE_KEY = 'noblecity_calc_v2_2';
   const INV_SLOTS = 36;
-  const SHULKER_SLOTS = 27;
-  const DOUBLE_CHEST_SLOTS = 54;
+  const ROW_SLOTS = 9;
+  const CHEST_SLOTS = 54; // 1상자 = 6줄 = 54셋
+  const DEFAULT_CATEGORIES = ['광물 설계도', '농작물 설계도', '기타 설계도', '전체'];
+
+  // 내장 아이템 이미지 매핑 로드
+  const ITEM_IMAGES = (() => {
+    try {
+      const el = document.getElementById('item-images-data');
+      const parsed = JSON.parse(el ? el.textContent : '{}');
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch {
+      return {};
+    }
+  })();
+
+  function getItemImageUrl(name) {
+    const key = String(name || '').trim();
+    return ITEM_IMAGES[key] || '';
+  }
 
   function getEmbeddedPresetInfo() {
     const el = document.getElementById('default-recipes-data');
@@ -1327,79 +2061,19 @@
         return { version, recipes: parsed };
       }
     } catch {}
-    return {
-      version: 'fallback',
-      recipes: [
-        {
-          id: 'premium_smartphone',
-          name: '프리미엄 스마트폰',
-          finalStackSize: 64,
-          stages: [
-            {
-              label: '1차 공업품',
-              outputName: '실리콘 웨이퍼',
-              outputQty: 3,
-              ingredients: [
-                { name: '크리스탈', qty: 2 },
-                { name: '에메랄드', qty: 2 },
-                { name: '유리판', qty: 2 },
-                { name: '철', qty: 2 },
-                { name: '석탄', qty: 1 }
-              ]
-            },
-            {
-              label: '2차 공업품',
-              outputName: '반도체 칩',
-              outputQty: 2,
-              ingredients: [
-                { name: '실리콘 웨이퍼', qty: 4 },
-                { name: '플라스틱', qty: 2 },
-                { name: '금 조각', qty: 2 },
-                { name: '석탄', qty: 1 }
-              ]
-            },
-            {
-              label: '3차 공업품',
-              outputName: '메인보드 조립',
-              outputQty: 1,
-              ingredients: [
-                { name: '반도체 칩', qty: 2 },
-                { name: '플라스틱', qty: 4 },
-                { name: '다이아몬드', qty: 1 },
-                { name: '청금석', qty: 1 },
-                { name: '금', qty: 1 }
-              ]
-            },
-            {
-              label: '완성품',
-              outputName: '프리미엄 스마트폰',
-              outputQty: 1,
-              ingredients: [
-                { name: '메인보드 조립', qty: 1 },
-                { name: '플라스틱', qty: 3 },
-                { name: '에메랄드', qty: 1 },
-                { name: '청금석', qty: 1 },
-                { name: '금', qty: 2 },
-                { name: '유리판', qty: 1 }
-              ]
-            }
-          ]
-        }
-      ]
-    };
-  }
-
-  function createDefaultRecipes() {
-    return JSON.parse(JSON.stringify(getEmbeddedPresetInfo().recipes));
+    return { version: 'fallback', recipes: [] };
   }
 
   function createInitialState() {
     const preset = getEmbeddedPresetInfo();
     return {
       presetVersion: preset.version,
+      theme: 'light',
+      font: 'default',
+      selectedCategory: '광물 설계도',
       recipes: JSON.parse(JSON.stringify(preset.recipes)),
-      activeRecipeId: preset.recipes[0].id,
-      targetTotal: 54 * 64,
+      activeRecipeId: preset.recipes[0] ? preset.recipes[0].id : '',
+      targetTotal: 36 * 64,
       stackSizes: {},
       ownedRaw: {},
       ownedStage: {},
@@ -1410,7 +2084,10 @@
   }
 
   let state = loadState();
-  let currentTab = 'raw';
+  let currentNav = 'calculator';
+  let currentView = 'gallery';
+  let currentSubTab = 'materials';
+  let craftingPreviewIdx = -1;
   let draftRecipe = null;
 
   function loadState() {
@@ -1426,6 +2103,9 @@
       const merged = {
         ...def,
         ...parsed,
+        theme: parsed.theme === 'dark' ? 'dark' : 'light',
+        font: parsed.font === 'pixel' ? 'pixel' : 'default',
+        selectedCategory: parsed.selectedCategory || '광물 설계도',
         stackSizes: parsed.stackSizes || {},
         ownedRaw: parsed.ownedRaw || {},
         ownedStage: parsed.ownedStage || {},
@@ -1433,7 +2113,6 @@
         stageCycles: parsed.stageCycles || {},
         stageViewMode: parsed.stageViewMode || {}
       };
-      // HTML에 고정된 프리셋 버전이 올라갔으면 새 내장 프리셋을 자동 반영
       if (parsed.presetVersion !== preset.version) {
         merged.presetVersion = preset.version;
         merged.recipes = JSON.parse(JSON.stringify(preset.recipes));
@@ -1441,6 +2120,7 @@
           merged.activeRecipeId = merged.recipes[0].id;
         }
       }
+      merged.recipes.forEach(r => { if (!r.category) r.category = '광물 설계도'; });
       return merged;
     } catch {
       return createInitialState();
@@ -1448,9 +2128,29 @@
   }
 
   function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  }
+
+  function applyTheme(theme) {
+    state.theme = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', state.theme);
+    const lBtn = document.getElementById('btnThemeLight');
+    const dBtn = document.getElementById('btnThemeDark');
+    if (lBtn && dBtn) {
+      lBtn.classList.toggle('btn-primary', state.theme === 'light');
+      dBtn.classList.toggle('btn-primary', state.theme === 'dark');
+    }
+  }
+
+  function applyFont(font) {
+    state.font = font === 'pixel' ? 'pixel' : 'default';
+    document.documentElement.setAttribute('data-font', state.font);
+    const defBtn = document.getElementById('btnFontDefault');
+    const pixBtn = document.getElementById('btnFontPixel');
+    if (defBtn && pixBtn) {
+      defBtn.classList.toggle('btn-primary', state.font === 'default');
+      pixBtn.classList.toggle('btn-primary', state.font === 'pixel');
+    }
   }
 
   function getActiveRecipe() {
@@ -1468,37 +2168,7 @@
 
   function esc(str) {
     return String(str ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function sanitizeFilename(name) {
-    return String(name || 'recipe')
-      .trim()
-      .replace(/[\\/:*?"<>|]/g, '_')
-      .replace(/\s+/g, '_');
-  }
-
-  function formatDateStamp() {
-    const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}${m}${day}`;
-  }
-
-  function triggerDownload(content, filename, mimeType) {
-    const blob = new Blob([content], { type: mimeType });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
   function fmtNum(n) {
@@ -1516,24 +2186,58 @@
     return `${fmtNum(sets)}셋 ${rem}개`;
   }
 
-  function calcSlots(count, stackSize = 64) {
+  // 상자(6줄=54셋) / 줄(9셋) / 셋(64개) / 개
+  function fmtChestUnits(count, stackSize = 64) {
     const c = Math.max(0, Math.floor(count));
-    if (c === 0) return 0;
-    return Math.ceil(c / stackSize);
+    if (c === 0) return '0개';
+    if (stackSize <= 1) {
+      const chests = Math.floor(c / CHEST_SLOTS);
+      const afterChest = c % CHEST_SLOTS;
+      const rows = Math.floor(afterChest / ROW_SLOTS);
+      const rem = afterChest % ROW_SLOTS;
+      const parts = [];
+      if (chests > 0) parts.push(`${fmtNum(chests)}상자`);
+      if (rows > 0) parts.push(`${rows}줄`);
+      if (rem > 0) parts.push(`${rem}개`);
+      return parts.join(' ') || '0개';
+    }
+    const totalSets = Math.floor(c / stackSize);
+    const remItems = c % stackSize;
+    const chests = Math.floor(totalSets / CHEST_SLOTS);
+    const afterChest = totalSets % CHEST_SLOTS;
+    const rows = Math.floor(afterChest / ROW_SLOTS);
+    const remSets = afterChest % ROW_SLOTS;
+    const parts = [];
+    if (chests > 0) parts.push(`${fmtNum(chests)}상자`);
+    if (rows > 0) parts.push(`${rows}줄`);
+    if (remSets > 0) parts.push(`${remSets}셋`);
+    if (remItems > 0) parts.push(`${remItems}개`);
+    return parts.join(' ') || '0개';
   }
 
-  function fmtStorage(slots) {
-    if (slots === 0) return '0칸';
-    const dc = (slots / DOUBLE_CHEST_SLOTS).toFixed(2);
-    const sh = (slots / SHULKER_SLOTS).toFixed(2);
-    return `큰 상자 ${dc}개 / 셜커 ${sh}개 (${fmtNum(slots)}칸)`;
+  function fmtSubSetsAndCount(count, stackSize = 64) {
+    const c = Math.max(0, Math.floor(count));
+    if (c === 0) return '총 0개';
+    if (stackSize <= 1) return `총 ${fmtNum(c)}개`;
+    const totalSets = Math.floor(c / stackSize);
+    const rem = c % stackSize;
+    if (totalSets >= ROW_SLOTS) {
+      const setsStr = rem > 0 ? `${fmtNum(totalSets)}셋 ${rem}개` : `${fmtNum(totalSets)}셋`;
+      return `${setsStr} · 총 ${fmtNum(c)}개`;
+    }
+    return `총 ${fmtNum(c)}개`;
+  }
+
+  function calcSlots(count, stackSize = 64) {
+    const c = Math.max(0, Math.floor(count));
+    return c === 0 ? 0 : Math.ceil(c / stackSize);
   }
 
   function itemColor(name) {
     const palette = [
-      '#58a6ff', '#3fb950', '#d29922', '#f78166', '#bc8cff',
-      '#39c5cf', '#ff7b72', '#a5d6ff', '#56d364', '#e3b341',
-      '#d2a8ff', '#ffa657', '#79c0ff', '#7ee787'
+      '#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6',
+      '#06b6d4', '#ec4899', '#6366f1', '#10b981', '#eab308',
+      '#14b8a6', '#f97316'
     ];
     let h = 0;
     for (let i = 0; i < name.length; i++) {
@@ -1543,9 +2247,35 @@
     return palette[Math.abs(h) % palette.length];
   }
 
-  function shortName(name) {
-    const clean = name.replace(/\s+/g, '');
-    return clean.length <= 3 ? clean : clean.slice(0, 3);
+  // 이미지가 있으면 <img> 출력, 없으면 단색 배경의 임시 이미지 출력
+  function renderItemGraphic(name, customUrl = '') {
+    const url = customUrl || getItemImageUrl(name);
+    const col = itemColor(name);
+    if (url) {
+      return `<img src="${esc(url)}" alt="${esc(name)}" class="pixel-img" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'solid-placeholder',style:'background:${col};'}))" />`;
+    }
+    return `<span class="solid-placeholder" style="background:${col};" aria-label="${esc(name)} 임시 이미지"></span>`;
+  }
+
+  function sanitizeFilename(name) {
+    return String(name || 'recipe').trim().replace(/[\\/:*?"<>|]/g, '_').replace(/\s+/g, '_');
+  }
+
+  function formatDateStamp() {
+    const d = new Date();
+    return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function triggerDownload(content, filename, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
   }
 
   function showToast(msg) {
@@ -1553,15 +2283,14 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
   }
 
+  // 계산 엔진
   function computePlan(recipe, targetTotal, useOwnedStages = true) {
     const n = recipe.stages.length;
     const outputToIdx = new Map();
-    recipe.stages.forEach((st, idx) => {
-      outputToIdx.set(st.outputName.trim(), idx);
-    });
+    recipe.stages.forEach((st, idx) => outputToIdx.set(st.outputName.trim(), idx));
 
     const ownedMap = useOwnedStages ? (state.ownedStage[recipe.id] || {}) : {};
     const demand = new Array(n).fill(0);
@@ -1590,15 +2319,8 @@
         } else {
           rawTotals.set(name, (rawTotals.get(name) || 0) + totalNeed);
         }
-        return {
-          name,
-          qtyPerCraft,
-          totalNeed,
-          isIntermediate: depIdx >= 0 && depIdx < i
-        };
+        return { name, qtyPerCraft, totalNeed, isIntermediate: depIdx >= 0 && depIdx < i };
       });
-
-      const invPlan = computeStageInventoryPlan(st.ingredients, crafts, outQty);
 
       stageResults[i] = {
         index: i,
@@ -1612,7 +2334,7 @@
         produced,
         surplus,
         ingredients: ingRequirements,
-        invPlan
+        invPlan: computeStageInventoryPlan(st.ingredients, crafts, outQty)
       };
     }
 
@@ -1622,11 +2344,7 @@
       const owned = Math.max(0, Math.floor((state.ownedRaw[recipe.id] || {})[name] || 0));
       const netNeed = Math.max(0, totalNeed - owned);
       rawList.push({
-        name,
-        stackSize,
-        totalNeed,
-        owned,
-        netNeed,
+        name, stackSize, totalNeed, owned, netNeed,
         slots: calcSlots(netNeed, stackSize)
       });
     }
@@ -1636,9 +2354,8 @@
 
   function computeStageInventoryPlan(ingredients, totalCrafts, outputQty) {
     if (!ingredients || ingredients.length === 0) {
-      return { maxCraftsPerInv: 0, fullInvs: 0, remCrafts: 0, fullSlots: [], remSlots: [], impossible: true };
+      return { maxCraftsPerInv: 0, fullInvs: 0, remCrafts: 0, impossible: true };
     }
-
     const slotsNeeded = (k) => {
       if (k <= 0) return 0;
       let sum = 0;
@@ -1648,23 +2365,15 @@
       }
       return sum;
     };
-
     if (slotsNeeded(1) > INV_SLOTS) {
-      return { maxCraftsPerInv: 0, fullInvs: 0, remCrafts: 0, fullSlots: [], remSlots: [], impossible: true };
+      return { maxCraftsPerInv: 0, fullInvs: 0, remCrafts: 0, impossible: true };
     }
-
-    let lo = 1;
-    let hi = 1;
-    while (slotsNeeded(hi) <= INV_SLOTS && hi < 1000000) {
-      lo = hi;
-      hi *= 2;
-    }
+    let lo = 1, hi = 1;
+    while (slotsNeeded(hi) <= INV_SLOTS && hi < 1000000) { lo = hi; hi *= 2; }
     while (lo < hi) {
       const mid = Math.ceil((lo + hi) / 2);
-      if (slotsNeeded(mid) <= INV_SLOTS) lo = mid;
-      else hi = mid - 1;
+      if (slotsNeeded(mid) <= INV_SLOTS) lo = mid; else hi = mid - 1;
     }
-
     const maxCraftsPerInv = lo;
     const fullInvs = totalCrafts > 0 ? Math.floor(totalCrafts / maxCraftsPerInv) : 0;
     const remCrafts = totalCrafts > 0 ? totalCrafts % maxCraftsPerInv : 0;
@@ -1685,18 +2394,11 @@
           qty -= put;
         }
       }
-      return {
-        slots,
-        breakdown,
-        usedSlots: slots.length,
-        outCount: craftsCount * outputQty
-      };
+      return { slots, breakdown, usedSlots: slots.length, outCount: craftsCount * outputQty };
     };
 
     return {
-      maxCraftsPerInv,
-      fullInvs,
-      remCrafts,
+      maxCraftsPerInv, fullInvs, remCrafts,
       totalCycles: fullInvs + (remCrafts > 0 ? 1 : 0),
       fullBatch: buildSlots(maxCraftsPerInv),
       remBatch: buildSlots(remCrafts),
@@ -1707,90 +2409,141 @@
   function findZeroSurplusMultiple(recipe) {
     for (let k = 1; k <= 5000; k++) {
       const plan = computePlan(recipe, k, false);
-      const totalSurplus = plan.stageResults.reduce((acc, s) => acc + s.surplus, 0);
-      if (totalSurplus === 0) return k;
+      if (plan.stageResults.reduce((acc, s) => acc + s.surplus, 0) === 0) return k;
     }
     return 1;
   }
 
-  function syncTargetInputs(source) {
-    const recipe = getActiveRecipe();
-    const stackSize = Number(recipe.finalStackSize) || 64;
-    const setsEl = document.getElementById('targetSets');
-    const remEl = document.getElementById('targetRem');
-    const totEl = document.getElementById('targetTotal');
-
-    const total = Math.max(0, Math.floor(state.targetTotal));
-    const sets = Math.floor(total / stackSize);
-    const rem = total % stackSize;
-
-    if (source !== 'sets') setsEl.value = sets;
-    if (source !== 'rem') remEl.value = rem;
-    if (source !== 'total') totEl.value = total;
+  function updateViewVisibility() {
+    document.querySelectorAll('.nav-item[data-nav]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.nav === currentNav);
+    });
+    document.getElementById('view-gallery').style.display = (currentNav === 'calculator' && currentView === 'gallery') ? 'block' : 'none';
+    document.getElementById('view-detail').style.display = (currentNav === 'calculator' && currentView === 'detail') ? 'block' : 'none';
+    document.getElementById('view-simulator').style.display = (currentNav === 'simulator') ? 'block' : 'none';
   }
 
-  function renderPresetSelect() {
-    const sel = document.getElementById('recipeSelect');
-    sel.innerHTML = state.recipes.map(r =>
-      `<option value="${esc(r.id)}" ${r.id === state.activeRecipeId ? 'selected' : ''}>${esc(r.name)}</option>`
-    ).join('');
+  // 화면 1 렌더링 (한 줄 4개, 이미지 있으면 출력 / 없으면 단색 임시 이미지)
+  function renderGallery() {
+    const categories = Array.from(new Set([...DEFAULT_CATEGORIES, ...state.recipes.map(r => r.category || '광물 설계도')]));
+    if (!categories.includes(state.selectedCategory)) state.selectedCategory = '전체';
+    document.getElementById('categoryCurrentLabel').textContent = state.selectedCategory;
 
-    const recipe = getActiveRecipe();
-    const last = recipe.stages[recipe.stages.length - 1];
-    document.getElementById('targetTitle').textContent = `목표 완성품: ${last ? last.outputName : recipe.name}`;
-    document.getElementById('finalStackSize').value = String(recipe.finalStackSize || 64);
+    const menu = document.getElementById('categoryMenu');
+    menu.innerHTML = categories.map(cat => {
+      const count = cat === '전체'
+        ? state.recipes.length
+        : state.recipes.filter(r => (r.category || '광물 설계도') === cat).length;
+      return `
+        <button type="button" class="dropdown-option ${cat === state.selectedCategory ? 'selected' : ''}" data-cat="${esc(cat)}">
+          <span>${esc(cat)}</span>
+          <span style="font-size:0.76rem;color:var(--text-muted);">${count}</span>
+        </button>
+      `;
+    }).join('');
 
-    const bestMult = findZeroSurplusMultiple(recipe);
-    const btnBest = document.getElementById('btnBestMultiple');
-    btnBest.textContent = bestMult > 1 ? `여분 0 배수 맞추기 (${bestMult}개 단위)` : '여분 없음 (1개 단위)';
-    btnBest.dataset.mult = String(bestMult);
+    const filtered = state.selectedCategory === '전체'
+      ? state.recipes
+      : state.recipes.filter(r => (r.category || '광물 설계도') === state.selectedCategory);
 
-    const singleBtn = document.getElementById('btnDownloadSingleJson');
-    if (singleBtn) {
-      singleBtn.textContent = `'${recipe.name}' JSON 다운로드`;
+    const grid = document.getElementById('blueprintGrid');
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div style="grid-column:1/-1;padding:40px;text-align:center;color:var(--text-muted);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);">이 종류에 등록된 설계도가 없습니다. '+ 새 설계도 추가' 버튼으로 등록해 보세요.</div>`;
+      return;
     }
+
+    grid.innerHTML = filtered.map(r => {
+      const lastStage = r.stages[r.stages.length - 1];
+      const imgKey = lastStage ? lastStage.outputName : r.name;
+      return `
+        <div class="blueprint-card" data-open-recipe="${esc(r.id)}">
+          <div class="blueprint-thumb">
+            ${renderItemGraphic(imgKey, r.image || '')}
+          </div>
+          <div class="blueprint-name">${esc(r.name)}</div>
+          <div class="blueprint-meta">${r.stages.length}단계 제작</div>
+        </div>
+      `;
+    }).join('');
   }
 
-  function renderSummary(plan) {
-    const recipe = getActiveRecipe();
-    const finalStack = Number(recipe.finalStackSize) || 64;
-    const finalSlots = calcSlots(state.targetTotal, finalStack);
-    const totalRawSlots = plan.rawList.reduce((acc, item) => acc + item.slots, 0);
-    const totalCycles = plan.stageResults.reduce((acc, st) => acc + (st.invPlan.totalCycles || 0), 0);
-    const totalSurplus = plan.stageResults.reduce((acc, st) => acc + st.surplus, 0);
+  // 마인크래프트 3x3 조합창 미리보기 렌더링
+  function renderCraftingPreview(recipe) {
+    if (craftingPreviewIdx < 0 || craftingPreviewIdx >= recipe.stages.length) {
+      craftingPreviewIdx = recipe.stages.length - 1;
+    }
+    const tabsEl = document.getElementById('craftingStageTabs');
+    tabsEl.innerHTML = recipe.stages.map((st, idx) => `
+      <button type="button" class="crafting-stage-btn ${idx === craftingPreviewIdx ? 'active' : ''}" data-preview-stage="${idx}">
+        ${idx === recipe.stages.length - 1 ? '완성품' : `${idx + 1}차`}
+      </button>
+    `).join('');
 
-    document.getElementById('summaryCards').innerHTML = `
-      <div class="stat-box">
-        <div class="stat-label">목표 완성품 규모</div>
-        <div class="stat-value" style="color:var(--accent);">${fmtStacks(state.targetTotal, finalStack)}</div>
-        <div class="stat-sub">큰 상자 ${(finalSlots / DOUBLE_CHEST_SLOTS).toFixed(2)}개 · ${fmtNum(state.targetTotal)}개</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">추가 파밍 원재료 칸 수</div>
-        <div class="stat-value" style="color:var(--blue);">${fmtNum(totalRawSlots)}칸</div>
-        <div class="stat-sub">큰 상자 ${(totalRawSlots / DOUBLE_CHEST_SLOTS).toFixed(2)}개 / 셜커 ${(totalRawSlots / SHULKER_SLOTS).toFixed(2)}개</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">전 단계 총 인벤 제작 회수</div>
-        <div class="stat-value">${fmtNum(totalCycles)}회</div>
-        <div class="stat-sub">1차 → 최종 36칸 기준 합계</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">남는 잉여 중간재</div>
-        <div class="stat-value" style="color:${totalSurplus === 0 ? 'var(--accent)' : '#e3b341'};">${fmtNum(totalSurplus)}개</div>
-        <div class="stat-sub">${totalSurplus === 0 ? '여분 없이 깔끔하게 딱 떨어짐' : '여분 0 배수 버튼으로 조정 가능'}</div>
+    const stage = recipe.stages[craftingPreviewIdx];
+    const gridSlots = new Array(9).fill(null);
+    stage.ingredients.slice(0, 9).forEach((ing, i) => { gridSlots[i] = ing; });
+
+    const slotsHtml = gridSlots.map(ing => {
+      if (!ing) return `<div class="mc-slot"></div>`;
+      return `
+        <div class="mc-slot" title="${esc(ing.name)} ${ing.qty}개">
+          <div class="mc-slot-swatch">${renderItemGraphic(ing.name)}</div>
+          <span class="mc-slot-cnt">${ing.qty}</span>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('mcCraftingGui').innerHTML = `
+      <div class="mc-grid-3x3">${slotsHtml}</div>
+      <div class="mc-arrow">→</div>
+      <div class="mc-slot result-slot" title="${esc(stage.outputName)} ${stage.outputQty}개">
+        <div class="mc-slot-swatch">${renderItemGraphic(stage.outputName)}</div>
+        <span class="mc-slot-cnt">${stage.outputQty}</span>
       </div>
     `;
   }
 
-  function renderRawTab(plan) {
+  function syncTargetInputs(source) {
+    const recipe = getActiveRecipe();
+    const s = Number(recipe.finalStackSize) || 64;
+    const total = Math.max(0, Math.floor(state.targetTotal));
+    const sets = Math.floor(total / s);
+    const rem = total % s;
+    if (source !== 'sets') document.getElementById('targetSets').value = sets;
+    if (source !== 'rem') document.getElementById('targetRem').value = rem;
+    if (source !== 'total') document.getElementById('targetTotal').value = total;
+    document.getElementById('footnoteStackSize').textContent = String(s);
+    document.getElementById('targetChestSummary').textContent = `(${fmtChestUnits(total, s)})`;
+  }
+
+  function renderDetail(syncSource = null) {
+    const recipe = getActiveRecipe();
+    if (!recipe) return;
+
+    document.getElementById('detailItemTitle').textContent = recipe.name;
+    document.getElementById('marketItemName').textContent = recipe.name;
+    syncTargetInputs(syncSource);
+    renderCraftingPreview(recipe);
+
+    const plan = computePlan(recipe, state.targetTotal, true);
+    const totalSurplus = plan.stageResults.reduce((acc, s) => acc + s.surplus, 0);
+    const pill = document.getElementById('surplusPill');
+    document.getElementById('surplusCount').textContent = `${fmtNum(totalSurplus)}개`;
+    pill.classList.toggle('has-surplus', totalSurplus > 0);
+    pill.classList.toggle('clean', totalSurplus === 0);
+
+    renderMaterialsTab(plan);
+    renderStepsTab(plan);
+  }
+
+  function renderMaterialsTab(plan) {
     const recipe = getActiveRecipe();
     const checkedMap = state.checkedRaw[recipe.id] || {};
-    const tbody = document.getElementById('rawTableBody');
+    const tbody = document.getElementById('materialsTableBody');
 
     if (plan.rawList.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">계산된 원재료가 없습니다. 목표 수량을 확인하세요.</td></tr>`;
-      updateRawProgress(plan);
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px;">필요한 원재료가 없습니다.</td></tr>`;
+      updateMaterialsProgress(plan);
       return;
     }
 
@@ -1798,112 +2551,93 @@
       const checked = !!checkedMap[item.name];
       const ownSets = item.stackSize > 1 ? Math.floor(item.owned / item.stackSize) : 0;
       const ownRem = item.stackSize > 1 ? item.owned % item.stackSize : item.owned;
-      const color = itemColor(item.name);
 
       return `
-        <tr data-raw-row="${esc(item.name)}" class="${checked ? 'checked-row' : ''}">
+        <tr data-raw-row="${esc(item.name)}" class="${checked ? 'done-row' : ''}">
           <td style="text-align:center;">
-            <input type="checkbox" class="raw-check" data-item="${esc(item.name)}" ${checked ? 'checked' : ''} style="width:17px;height:17px;cursor:pointer;" />
+            <input type="checkbox" class="raw-check" data-item="${esc(item.name)}" ${checked ? 'checked' : ''} style="width:16px;height:16px;cursor:pointer;" />
           </td>
           <td>
-            <span class="item-badge">
-              <span class="dot" style="background:${color};"></span>
-              <span>${esc(item.name)}</span>
+            <span class="item-cell">
+              <span class="item-icon-slot">${renderItemGraphic(item.name)}</span>
+              <span class="item-label-text">${esc(item.name)}</span>
             </span>
           </td>
           <td>
-            <select class="raw-stack-sel" data-item="${esc(item.name)}" style="padding:3px 6px;font-size:0.82rem;">
-              <option value="64" ${item.stackSize === 64 ? 'selected' : ''}>64</option>
-              <option value="16" ${item.stackSize === 16 ? 'selected' : ''}>16</option>
-              <option value="1" ${item.stackSize === 1 ? 'selected' : ''}>1</option>
-            </select>
+            <span class="qty-main">${fmtChestUnits(item.totalNeed, item.stackSize)}</span>
+            <span class="qty-sub">${fmtSubSetsAndCount(item.totalNeed, item.stackSize)}</span>
           </td>
           <td>
-            <span class="stack-main">${fmtStacks(item.totalNeed, item.stackSize)}</span>
-            <span class="stack-sub">총 ${fmtNum(item.totalNeed)}개</span>
-          </td>
-          <td>
-            <div class="own-input">
-              ${item.stackSize > 1 ? `
-                <input type="number" min="0" class="raw-own-sets" data-item="${esc(item.name)}" value="${ownSets}" />
-                <span>셋</span>
-              ` : ''}
-              <input type="number" min="0" class="raw-own-rem" data-item="${esc(item.name)}" value="${ownRem}" />
-              <span>개</span>
+            <div class="own-inputs">
+              ${item.stackSize > 1 ? `<input type="number" min="0" class="raw-own-sets" data-item="${esc(item.name)}" value="${ownSets}" /><span>셋</span>` : ''}
+              <input type="number" min="0" class="raw-own-rem" data-item="${esc(item.name)}" value="${ownRem}" /><span>개</span>
             </div>
           </td>
           <td data-role="net-cell">
-            <span class="stack-main ${item.netNeed === 0 ? 'zero' : 'accent'}">${fmtStacks(item.netNeed, item.stackSize)}</span>
-            <span class="stack-sub">총 ${fmtNum(item.netNeed)}개</span>
+            <span class="qty-main ${item.netNeed === 0 ? 'muted' : 'accent'}">${fmtChestUnits(item.netNeed, item.stackSize)}</span>
+            <span class="qty-sub">${fmtSubSetsAndCount(item.netNeed, item.stackSize)}</span>
           </td>
-          <td data-role="storage-cell" style="font-size:0.82rem;color:var(--text-muted);">
-            ${fmtStorage(item.slots)}
+          <td data-role="slot-cell" style="font-weight:600;color:var(--text-secondary);">
+            ${fmtNum(item.slots)}칸
           </td>
         </tr>
       `;
     }).join('');
 
-    updateRawProgress(plan);
+    updateMaterialsProgress(plan);
   }
 
-  function updateRawProgress(plan) {
+  function updateMaterialsProgress(plan) {
     const recipe = getActiveRecipe();
     const checkedMap = state.checkedRaw[recipe.id] || {};
     const total = plan.rawList.length;
     const done = plan.rawList.filter(i => checkedMap[i.name] || i.netNeed === 0).length;
     const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-    document.getElementById('rawProgressFill').style.width = `${pct}%`;
-    document.getElementById('rawProgressText').textContent = `${done} / ${total}종 (${pct}%)`;
+    document.getElementById('rawProgressBar').style.width = `${pct}%`;
+    document.getElementById('rawProgressLabel').textContent = `${done}/${total} (${pct}%)`;
   }
 
   function renderInvGridHTML(batch) {
-    const mainSlots = [];
-    const hotbarSlots = [];
-
+    const main = [];
+    const hotbar = [];
     for (let i = 0; i < INV_SLOTS; i++) {
       const s = batch.slots[i];
-      let html = '';
+      let cell = `<div class="inv-slot"></div>`;
       if (s) {
         const col = itemColor(s.name);
-        html = `
-          <div class="slot filled" style="border-color:${col};background:${col}22;" title="${esc(s.name)} ${s.qty}개">
-            <span class="slot-abbr" style="color:${col};">${esc(shortName(s.name))}</span>
-            <span class="slot-qty">${s.qty}</span>
+        cell = `
+          <div class="inv-slot filled" style="border-color:${col};" title="${esc(s.name)} ${s.qty}개">
+            <div class="inv-slot-swatch">${renderItemGraphic(s.name)}</div>
+            <span class="inv-slot-qty">${s.qty}</span>
           </div>
         `;
-      } else {
-        html = `<div class="slot" title="빈 칸"></div>`;
       }
-      if (i < 27) mainSlots.push(html);
-      else hotbarSlots.push(html);
+      if (i < 27) main.push(cell); else hotbar.push(cell);
     }
 
-    const legend = batch.breakdown.map(b => {
-      const col = itemColor(b.name);
-      return `
-        <span class="legend-chip">
-          <span class="dot" style="background:${col};"></span>
-          <strong>${esc(b.name)}</strong>
-          <span style="color:var(--accent);font-weight:700;">${fmtStacks(b.qty, b.stackSize)}</span>
-          <span style="color:var(--text-muted);">(${b.slots}칸)</span>
-        </span>
-      `;
-    }).join('');
+    const legend = batch.breakdown.map(b => `
+      <span class="legend-item">
+        <span class="legend-icon">${renderItemGraphic(b.name)}</span>
+        <strong>${esc(b.name)}</strong>
+        <span style="color:var(--primary);font-weight:700;">${fmtStacks(b.qty, b.stackSize)}</span>
+        <span style="color:var(--text-muted);">(${b.slots}칸)</span>
+      </span>
+    `).join('');
 
     return `
-      <div class="inv-panel">
-        <div class="inv-label">
-          <span>보관함 (27칸) + 핫바 (9칸)</span>
-          <span>사용 칸 수: <strong style="color:var(--text);">${batch.usedSlots} / 36칸</strong></span>
+      <div class="inv-box">
+        <div style="display:flex;justify-content:space-between;font-size:0.76rem;color:var(--text-secondary);margin-bottom:6px;">
+          <span>인벤토리 배치도 (27칸 + 핫바 9칸)</span>
+          <span>사용 칸: <strong>${batch.usedSlots} / 36칸</strong></span>
         </div>
-        <div class="inv-grid">${mainSlots.join('')}</div>
-        <div class="inv-grid inv-hotbar">${hotbarSlots.join('')}</div>
-        <div class="inv-legend">${legend || '<span style="font-size:0.82rem;color:var(--text-muted);">투입할 재료가 없습니다.</span>'}</div>
+        <div class="inv-grid">${main.join('')}</div>
+        <div class="inv-grid inv-hotbar">${hotbar.join('')}</div>
+        <div class="inv-legend">${legend}</div>
       </div>
     `;
   }
 
-  function renderStagesTab(plan) {
+  function renderStepsTab(plan) {
     const recipe = getActiveRecipe();
     const cyclesMap = state.stageCycles[recipe.id] || {};
     const viewMap = state.stageViewMode[recipe.id] || {};
@@ -1912,9 +2646,7 @@
     wrap.innerHTML = plan.stageResults.map((st, idx) => {
       const isFinal = idx === plan.stageResults.length - 1;
       const outStack = getStackSize(st.outputName);
-      const outSlots = calcSlots(st.produced, outStack);
       const ip = st.invPlan;
-
       const totalCycles = ip.totalCycles || 0;
       const doneCycles = Math.min(totalCycles, Math.max(0, Number(cyclesMap[idx]) || 0));
       const stageDone = totalCycles === 0 || doneCycles >= totalCycles;
@@ -1931,64 +2663,53 @@
 
       const ingRows = st.ingredients.map(ing => {
         const s = getStackSize(ing.name);
-        const col = itemColor(ing.name);
         return `
           <tr>
             <td>
-              <span class="item-badge">
-                <span class="dot" style="background:${col};"></span>
+              <span class="item-cell">
+                <span class="item-icon-slot">${renderItemGraphic(ing.name)}</span>
                 <span>${esc(ing.name)}</span>
               </span>
-              ${ing.isIntermediate ? '<span style="font-size:0.72rem;color:var(--blue);margin-left:4px;">[이전 단계]</span>' : ''}
+              ${ing.isIntermediate ? '<span style="font-size:0.72rem;color:var(--primary);margin-left:4px;">[이전 단계]</span>' : ''}
             </td>
-            <td style="color:var(--text-muted);">${ing.qtyPerCraft}개 / 회</td>
+            <td style="color:var(--text-secondary);white-space:nowrap;">${ing.qtyPerCraft}개/회</td>
             <td>
-              <span class="stack-main">${fmtStacks(ing.totalNeed, s)}</span>
-              <span class="stack-sub">총 ${fmtNum(ing.totalNeed)}개</span>
+              <span class="qty-main">${fmtChestUnits(ing.totalNeed, s)}</span>
+              <span class="qty-sub">${fmtSubSetsAndCount(ing.totalNeed, s)}</span>
             </td>
           </tr>
         `;
       }).join('');
 
-      let invSectionHTML = '';
+      let invHtml = '';
       if (ip.impossible) {
-        invSectionHTML = `<div class="notice">1회 제작에 필요한 재료가 36칸을 초과하여 단일 인벤토리 배치를 계산할 수 없습니다.</div>`;
+        invHtml = `<div style="padding:12px;border-radius:6px;background:var(--amber-soft);color:var(--amber);font-size:0.84rem;">1회 제작 재료가 36칸을 초과합니다.</div>`;
       } else if (st.crafts === 0) {
-        invSectionHTML = `<div class="notice" style="background:var(--accent-dim);border-color:rgba(63,185,80,0.4);color:var(--accent);">보유 중인 ${esc(st.outputName)}만으로 충분하여 이 단계는 추가 제작이 필요하지 않습니다.</div>`;
+        invHtml = `<div style="padding:12px;border-radius:6px;background:var(--green-soft);color:var(--green);font-size:0.84rem;">보유 중인 중간재만으로 충분합니다.</div>`;
       } else {
-        invSectionHTML = `
-          <div class="cycle-box">
+        invHtml = `
+          <div class="cycle-bar">
             <div>
-              <div style="font-size:0.82rem;color:var(--text-muted);">이 단계 36칸 인벤토리 반복 진행도</div>
-              <div style="font-size:0.96rem;font-weight:700;">
-                <span style="color:${stageDone ? 'var(--accent)' : 'var(--blue)'};">${doneCycles} / ${totalCycles}회 완료</span>
-                <span style="font-size:0.8rem;color:var(--text-muted);font-weight:400;margin-left:6px;">
-                  (풀 인벤 ${ip.fullInvs}회${ip.remCrafts > 0 ? ` + 잔여 1회` : ''})
-                </span>
+              <div style="font-size:0.78rem;color:var(--text-secondary);">제작 진행 횟수</div>
+              <div style="font-size:0.95rem;font-weight:700;color:${stageDone ? 'var(--green)' : 'var(--primary)'};">
+                ${doneCycles} / ${totalCycles}회 완료
+                <span style="font-size:0.78rem;font-weight:500;color:var(--text-muted);margin-left:4px;">(풀 인벤 ${ip.fullInvs}회${ip.remCrafts > 0 ? ' + 잔여 1회' : ''})</span>
               </div>
             </div>
-            <div class="cycle-controls">
-              <button class="sm cycle-btn" data-stage="${idx}" data-delta="-1">-1</button>
-              <button class="sm primary cycle-btn" data-stage="${idx}" data-delta="1">+1회 완료</button>
-              <button class="sm cycle-btn" data-stage="${idx}" data-set="${totalCycles}">전부 완료</button>
+            <div style="display:flex;gap:5px;">
+              <button class="btn-sm cycle-btn" data-stage="${idx}" data-delta="-1">-1</button>
+              <button class="btn-sm btn-primary cycle-btn" data-stage="${idx}" data-delta="1">+1회</button>
+              <button class="btn-sm cycle-btn" data-stage="${idx}" data-set="${totalCycles}">완료</button>
             </div>
           </div>
 
-          <div class="inv-toggle">
-            ${ip.fullInvs > 0 ? `
-              <button class="sm inv-mode-btn ${mode === 'full' ? 'active' : ''}" data-stage="${idx}" data-mode="full">
-                풀 인벤토리 배치 (${ip.fullInvs}회 반복 · 1회당 ${fmtNum(ip.maxCraftsPerInv)}번 제작)
-              </button>
-            ` : ''}
-            ${ip.remCrafts > 0 ? `
-              <button class="sm inv-mode-btn ${mode === 'rem' ? 'active' : ''}" data-stage="${idx}" data-mode="rem">
-                마지막 잔여 회차 (1회 · ${fmtNum(ip.remCrafts)}번 제작)
-              </button>
-            ` : ''}
+          <div class="inv-mode-bar">
+            ${ip.fullInvs > 0 ? `<button class="btn-sm inv-mode-btn ${mode === 'full' ? 'active' : ''}" data-stage="${idx}" data-mode="full">풀 인벤 (${ip.fullInvs}회 · ${fmtNum(ip.maxCraftsPerInv)}번 제작)</button>` : ''}
+            ${ip.remCrafts > 0 ? `<button class="btn-sm inv-mode-btn ${mode === 'rem' ? 'active' : ''}" data-stage="${idx}" data-mode="rem">잔여 회차 (1회 · ${fmtNum(ip.remCrafts)}번 제작)</button>` : ''}
           </div>
 
-          <div style="font-size:0.82rem;color:var(--text-muted);margin-bottom:8px;">
-            현재 표시 배치 1회 제작 시: <strong style="color:var(--accent);">${esc(st.outputName)} ${fmtStacks(activeBatch.outCount, outStack)}</strong> (${fmtNum(activeBatch.outCount)}개, ${fmtNum(activeCrafts)}번 제작) 획득
+          <div style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:8px;">
+            1회 배치 제작 시 <strong>${esc(st.outputName)} ${fmtChestUnits(activeBatch.outCount, outStack)}</strong> (${fmtNum(activeBatch.outCount)}개, ${fmtNum(activeCrafts)}번 제작)
           </div>
 
           ${renderInvGridHTML(activeBatch)}
@@ -1996,53 +2717,49 @@
       }
 
       return `
-        <article class="stage-card ${stageDone ? 'done-stage' : ''}">
-          <div class="stage-header">
+        <article class="stage-card ${stageDone ? 'completed' : ''}">
+          <div class="stage-head">
             <div>
-              <div class="stage-title-row">
-                <span class="stage-pill ${isFinal ? 'final' : ''}">STEP ${idx + 1} · ${esc(st.label)}</span>
-                <span class="stage-name">${esc(st.outputName)}</span>
-                <span style="font-size:0.84rem;color:var(--text-muted);">(1회 제작 → ${st.outputQty}개)</span>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="stage-badge ${isFinal ? 'final' : ''}">${esc(st.label)}</span>
+                <span class="item-icon-slot">${renderItemGraphic(st.outputName)}</span>
+                <strong style="font-size:1.05rem;">${esc(st.outputName)}</strong>
+                <span style="font-size:0.8rem;color:var(--text-muted);">(1회 → ${st.outputQty}개)</span>
               </div>
-              <div class="stage-meta">
-                총 제작 횟수: <strong style="color:var(--text);">${fmtNum(st.crafts)}회</strong> ·
-                생산량: <strong style="color:var(--accent);">${fmtStacks(st.produced, outStack)}</strong> (총 ${fmtNum(st.produced)}개 / ${fmtStorage(outSlots)})
-                ${st.surplus > 0 ? ` · <span style="color:#e3b341;">잉여 ${fmtStacks(st.surplus, outStack)} (${fmtNum(st.surplus)}개)</span>` : ''}
+              <div style="font-size:0.83rem;color:var(--text-secondary);margin-top:4px;">
+                생산량: <strong style="color:var(--text);">${fmtChestUnits(st.produced, outStack)}</strong> (${fmtSubSetsAndCount(st.produced, outStack)})
+                ${st.surplus > 0 ? ` · <span style="color:var(--amber);font-weight:600;">잉여 ${fmtNum(st.surplus)}개</span>` : ''}
               </div>
             </div>
-
             ${!isFinal ? `
               <div style="text-align:right;">
-                <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:3px;">보유 중인 ${esc(st.outputName)} 차감</div>
-                <div class="own-input">
+                <div style="font-size:0.76rem;color:var(--text-muted);margin-bottom:3px;">보유량 차감</div>
+                <div class="own-inputs">
                   ${outStack > 1 ? `<input type="number" min="0" class="stage-own-sets" data-output="${esc(st.outputName)}" value="${ownSets}" /><span>셋</span>` : ''}
-                  <input type="number" min="0" class="stage-own-rem" data-output="${esc(st.outputName)}" value="${ownRem}" />
-                  <span>개</span>
+                  <input type="number" min="0" class="stage-own-rem" data-output="${esc(st.outputName)}" value="${ownRem}" /><span>개</span>
                 </div>
               </div>
             ` : ''}
           </div>
 
-          <div class="stage-body">
+          <div class="stage-body-grid">
             <div>
-              <div style="font-size:0.85rem;font-weight:700;margin-bottom:8px;">이 단계 총 투입 재료 (${fmtNum(st.crafts)}회 제작 기준)</div>
+              <div style="font-size:0.85rem;font-weight:700;margin-bottom:8px;">총 투입 재료 (${fmtNum(st.crafts)}회 제작)</div>
               <div class="table-wrap">
                 <table>
                   <thead>
                     <tr>
                       <th>재료명</th>
-                      <th>1회 필요</th>
-                      <th>단계 총 필요량</th>
+                      <th>1회 필요량</th>
+                      <th>총 필요량</th>
                     </tr>
                   </thead>
                   <tbody>${ingRows}</tbody>
                 </table>
               </div>
             </div>
-
             <div>
-              <div style="font-size:0.85rem;font-weight:700;margin-bottom:8px;">36칸 인벤토리 최적 배치</div>
-              ${invSectionHTML}
+              ${invHtml}
             </div>
           </div>
         </article>
@@ -2050,50 +2767,70 @@
     }).join('');
   }
 
-  function loadDraftFromActive() {
-    draftRecipe = JSON.parse(JSON.stringify(getActiveRecipe()));
+  // 레시피 편집/추가 모달 (아이템 이미지 미출력)
+  function openEditorModal(isNew = false) {
+    if (isNew) {
+      const cat = state.selectedCategory === '전체' ? '광물 설계도' : state.selectedCategory;
+      draftRecipe = {
+        id: 'recipe_' + Date.now(),
+        name: '새 공업품',
+        category: cat,
+        finalStackSize: 64,
+        stages: [
+          { label: '1차 공업품', outputName: '1차 부품', outputQty: 1, ingredients: [{ name: '철 주괴', qty: 2 }, { name: '석탄', qty: 1 }] },
+          { label: '완성품', outputName: '새 공업품', outputQty: 1, ingredients: [{ name: '1차 부품', qty: 2 }, { name: '다이아몬드', qty: 1 }] }
+        ],
+        _isNew: true
+      };
+      document.getElementById('editorModalTitle').textContent = '새 설계도 추가';
+    } else {
+      draftRecipe = JSON.parse(JSON.stringify(getActiveRecipe()));
+      draftRecipe._isNew = false;
+      document.getElementById('editorModalTitle').textContent = `레시피 편집 · ${draftRecipe.name}`;
+    }
+
+    document.getElementById('edName').value = draftRecipe.name;
+    document.getElementById('edCategory').value = draftRecipe.category || '광물 설계도';
+    document.getElementById('edStackSize').value = String(draftRecipe.finalStackSize || 64);
+    document.getElementById('btnEdDuplicate').style.display = isNew ? 'none' : 'inline-flex';
+    document.getElementById('btnEdDelete').style.display = isNew ? 'none' : 'inline-flex';
+    document.getElementById('btnDownloadSingleJson').style.display = isNew ? 'none' : 'inline-flex';
+
+    renderEditorStages();
+    document.getElementById('editorModal').classList.add('open');
   }
 
-  function renderEditorTab() {
-    if (!draftRecipe || draftRecipe.id !== state.activeRecipeId) {
-      loadDraftFromActive();
-    }
-    document.getElementById('editRecipeName').value = draftRecipe.name;
-    const wrap = document.getElementById('editorStagesWrap');
-
+  function renderEditorStages() {
+    const wrap = document.getElementById('editorStagesList');
     wrap.innerHTML = draftRecipe.stages.map((st, sIdx) => {
-      const ingHTML = st.ingredients.map((ing, iIdx) => `
+      const ingsHtml = st.ingredients.map((ing, iIdx) => `
         <div class="editor-row" style="margin-bottom:0;">
-          <input type="text" class="ed-ing-name" data-s="${sIdx}" data-i="${iIdx}" value="${esc(ing.name)}" placeholder="재료 이름" style="width:180px;" />
-          <input type="number" min="1" class="ed-ing-qty" data-s="${sIdx}" data-i="${iIdx}" value="${ing.qty}" style="width:74px;" />
-          <span style="font-size:0.82rem;color:var(--text-muted);">개</span>
-          <button class="danger sm ed-del-ing" data-s="${sIdx}" data-i="${iIdx}">삭제</button>
+          <input type="text" class="ed-ing-name" data-s="${sIdx}" data-i="${iIdx}" value="${esc(ing.name)}" placeholder="재료명" style="width:170px;" />
+          <input type="number" min="1" class="ed-ing-qty" data-s="${sIdx}" data-i="${iIdx}" value="${ing.qty}" style="width:68px;" />
+          <span style="font-size:0.8rem;color:var(--text-secondary);">개</span>
+          <button class="btn-sm btn-danger ed-del-ing" data-s="${sIdx}" data-i="${iIdx}">삭제</button>
         </div>
       `).join('');
 
       return `
-        <div class="editor-stage">
+        <div class="editor-stage-box">
           <div class="editor-row" style="justify-content:space-between;">
             <div class="editor-row" style="margin-bottom:0;">
-              <span class="stage-pill">${sIdx + 1}단계</span>
-              <input type="text" class="ed-stage-label" data-s="${sIdx}" value="${esc(st.label)}" placeholder="단계명 (예: 1차 공업품)" style="width:130px;" />
-              <span style="font-size:0.82rem;color:var(--text-muted);">결과물:</span>
-              <input type="text" class="ed-out-name" data-s="${sIdx}" value="${esc(st.outputName)}" placeholder="결과 아이템명" style="width:170px;" />
-              <input type="number" min="1" class="ed-out-qty" data-s="${sIdx}" value="${st.outputQty}" style="width:70px;" />
-              <span style="font-size:0.82rem;color:var(--text-muted);">개 생산</span>
+              <span class="stage-badge">${sIdx + 1}단계</span>
+              <input type="text" class="ed-st-label" data-s="${sIdx}" value="${esc(st.label)}" style="width:110px;" />
+              <input type="text" class="ed-st-out" data-s="${sIdx}" value="${esc(st.outputName)}" placeholder="결과물명" style="width:155px;" />
+              <input type="number" min="1" class="ed-st-qty" data-s="${sIdx}" value="${st.outputQty}" style="width:64px;" />
+              <span style="font-size:0.8rem;color:var(--text-secondary);">개 생산</span>
             </div>
-            <div style="display:flex;gap:5px;">
-              <button class="sm ed-move-stage" data-s="${sIdx}" data-dir="-1" ${sIdx === 0 ? 'disabled' : ''}>▲</button>
-              <button class="sm ed-move-stage" data-s="${sIdx}" data-dir="1" ${sIdx === draftRecipe.stages.length - 1 ? 'disabled' : ''}>▼</button>
-              <button class="danger sm ed-del-stage" data-s="${sIdx}" ${draftRecipe.stages.length <= 1 ? 'disabled' : ''}>단계 삭제</button>
+            <div style="display:flex;gap:4px;">
+              <button class="btn-sm ed-move-st" data-s="${sIdx}" data-dir="-1" ${sIdx === 0 ? 'disabled' : ''}>▲</button>
+              <button class="btn-sm ed-move-st" data-s="${sIdx}" data-dir="1" ${sIdx === draftRecipe.stages.length - 1 ? 'disabled' : ''}>▼</button>
+              <button class="btn-sm btn-danger ed-del-st" data-s="${sIdx}" ${draftRecipe.stages.length <= 1 ? 'disabled' : ''}>삭제</button>
             </div>
           </div>
-
-          <div class="ing-list">
-            ${ingHTML}
-            <div>
-              <button class="blue sm ed-add-ing" data-s="${sIdx}">+ 재료 추가</button>
-            </div>
+          <div class="editor-ings">
+            ${ingsHtml}
+            <div><button class="btn-sm btn-subtle ed-add-ing" data-s="${sIdx}">+ 재료 추가</button></div>
           </div>
         </div>
       `;
@@ -2101,37 +2838,31 @@
   }
 
   function renderAll(syncSource = null) {
-    const recipe = getActiveRecipe();
-    renderPresetSelect();
-    syncTargetInputs(syncSource);
-    const plan = computePlan(recipe, state.targetTotal, true);
-    renderSummary(plan);
-    renderRawTab(plan);
-    renderStagesTab(plan);
-    if (currentTab === 'editor') renderEditorTab();
+    applyTheme(state.theme);
+    applyFont(state.font);
+    updateViewVisibility();
+    renderGallery();
+    if (currentView === 'detail') renderDetail(syncSource);
     saveState();
   }
 
-  function updateRawRowOnly(itemName) {
+  function updateMaterialRowOnly(itemName) {
     const recipe = getActiveRecipe();
     const plan = computePlan(recipe, state.targetTotal, true);
-    renderSummary(plan);
-    updateRawProgress(plan);
+    updateMaterialsProgress(plan);
     const item = plan.rawList.find(i => i.name === itemName);
     if (!item) return;
     const row = document.querySelector(`tr[data-raw-row="${CSS.escape(itemName)}"]`);
     if (!row) return;
     const netCell = row.querySelector('[data-role="net-cell"]');
-    const storageCell = row.querySelector('[data-role="storage-cell"]');
+    const slotCell = row.querySelector('[data-role="slot-cell"]');
     if (netCell) {
       netCell.innerHTML = `
-        <span class="stack-main ${item.netNeed === 0 ? 'zero' : 'accent'}">${fmtStacks(item.netNeed, item.stackSize)}</span>
-        <span class="stack-sub">총 ${fmtNum(item.netNeed)}개</span>
+        <span class="qty-main ${item.netNeed === 0 ? 'muted' : 'accent'}">${fmtChestUnits(item.netNeed, item.stackSize)}</span>
+        <span class="qty-sub">${fmtSubSetsAndCount(item.netNeed, item.stackSize)}</span>
       `;
     }
-    if (storageCell) {
-      storageCell.textContent = fmtStorage(item.slots);
-    }
+    if (slotCell) slotCell.textContent = `${fmtNum(item.slots)}칸`;
     saveState();
   }
 
@@ -2146,177 +2877,210 @@
         if (parsed.length === 0 || !parsed.every(isValidRecipe)) throw new Error();
         parsed.forEach((r, idx) => {
           if (!r.id) r.id = 'recipe_' + Date.now() + '_' + idx;
+          if (!r.category) r.category = '광물 설계도';
         });
         state.recipes = parsed;
         state.activeRecipeId = parsed[0].id;
-        draftRecipe = null;
         renderAll();
-        showToast(`전체 레시피 ${parsed.length}종을 불러왔습니다.`);
+        showToast(`전체 설계도 ${parsed.length}종을 불러왔습니다.`);
       } else if (isValidRecipe(parsed)) {
         if (!parsed.id) parsed.id = 'recipe_' + Date.now();
-        const existingIdx = state.recipes.findIndex(r => r.id === parsed.id || r.name === parsed.name);
-        if (existingIdx >= 0) {
-          state.recipes[existingIdx] = parsed;
-          showToast(`'${parsed.name}' 레시피를 최신 내용으로 업데이트했습니다.`);
+        if (!parsed.category) parsed.category = '광물 설계도';
+        const idx = state.recipes.findIndex(r => r.id === parsed.id || r.name === parsed.name);
+        if (idx >= 0) {
+          state.recipes[idx] = parsed;
+          showToast(`'${parsed.name}' 설계도를 업데이트했습니다.`);
         } else {
           state.recipes.push(parsed);
-          showToast(`'${parsed.name}' 레시피를 목록에 추가했습니다.`);
+          showToast(`'${parsed.name}' 설계도를 추가했습니다.`);
         }
         state.activeRecipeId = parsed.id;
-        draftRecipe = null;
         renderAll();
       } else {
         throw new Error();
       }
     } catch {
-      showToast('올바른 레시피 JSON 형식이 아닙니다.');
+      showToast('올바른 JSON 형식이 아닙니다.');
     }
   }
 
-  // 이벤트 바인딩
-  document.getElementById('recipeSelect').addEventListener('change', (e) => {
-    state.activeRecipeId = e.target.value;
-    draftRecipe = null;
+  // ===================== 이벤트 바인딩 =====================
+  document.getElementById('brandHome').addEventListener('click', () => {
+    currentNav = 'calculator';
+    currentView = 'gallery';
     renderAll();
   });
 
-  document.getElementById('finalStackSize').addEventListener('change', (e) => {
-    const recipe = getActiveRecipe();
-    recipe.finalStackSize = Number(e.target.value) || 64;
+  document.querySelectorAll('.nav-item[data-nav]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentNav = btn.dataset.nav;
+      if (currentNav === 'calculator') currentView = 'gallery';
+      renderAll();
+    });
+  });
+
+  const catMenu = document.getElementById('categoryMenu');
+  document.getElementById('categoryTrigger').addEventListener('click', (e) => {
+    e.stopPropagation();
+    catMenu.classList.toggle('open');
+  });
+  catMenu.addEventListener('click', (e) => {
+    const opt = e.target.closest('.dropdown-option');
+    if (!opt) return;
+    state.selectedCategory = opt.dataset.cat;
+    catMenu.classList.remove('open');
     renderAll();
+  });
+  document.addEventListener('click', () => catMenu.classList.remove('open'));
+
+  document.getElementById('btnAddBlueprint').addEventListener('click', () => openEditorModal(true));
+
+  document.getElementById('blueprintGrid').addEventListener('click', (e) => {
+    const card = e.target.closest('.blueprint-card');
+    if (!card) return;
+    state.activeRecipeId = card.dataset.openRecipe;
+    craftingPreviewIdx = -1;
+    currentView = 'detail';
+    renderAll();
+  });
+
+  document.getElementById('btnBackToGallery').addEventListener('click', () => {
+    currentView = 'gallery';
+    renderAll();
+  });
+
+  document.getElementById('btnOpenRecipeEditor').addEventListener('click', () => openEditorModal(false));
+
+  document.getElementById('craftingStageTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('.crafting-stage-btn');
+    if (!btn) return;
+    craftingPreviewIdx = Number(btn.dataset.previewStage);
+    renderCraftingPreview(getActiveRecipe());
+  });
+
+  document.querySelectorAll('.sub-tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentSubTab = btn.dataset.subtab;
+      document.querySelectorAll('.sub-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.sub-panel').forEach(p => p.classList.toggle('active', p.id === `subpanel-${currentSubTab}`));
+    });
   });
 
   document.getElementById('targetSets').addEventListener('input', (e) => {
-    const recipe = getActiveRecipe();
-    const s = Number(recipe.finalStackSize) || 64;
+    const s = Number(getActiveRecipe().finalStackSize) || 64;
     const sets = Math.max(0, Number(e.target.value) || 0);
     const rem = Math.max(0, Number(document.getElementById('targetRem').value) || 0);
     state.targetTotal = sets * s + rem;
-    renderAll('sets');
+    renderDetail('sets');
+    saveState();
   });
-
   document.getElementById('targetRem').addEventListener('input', (e) => {
-    const recipe = getActiveRecipe();
-    const s = Number(recipe.finalStackSize) || 64;
+    const s = Number(getActiveRecipe().finalStackSize) || 64;
     const sets = Math.max(0, Number(document.getElementById('targetSets').value) || 0);
     const rem = Math.max(0, Number(e.target.value) || 0);
     state.targetTotal = sets * s + rem;
-    renderAll('rem');
+    renderDetail('rem');
+    saveState();
   });
-
   document.getElementById('targetTotal').addEventListener('input', (e) => {
     state.targetTotal = Math.max(0, Number(e.target.value) || 0);
-    renderAll('total');
+    renderDetail('total');
+    saveState();
   });
 
-  document.querySelectorAll('[data-add-sets]').forEach(btn => {
+  document.querySelectorAll('[data-delta-sets]').forEach(btn => {
     btn.addEventListener('click', () => {
       const s = Number(getActiveRecipe().finalStackSize) || 64;
-      const delta = Number(btn.dataset.addSets) * s;
-      state.targetTotal = Math.max(1, state.targetTotal + delta);
-      renderAll();
+      state.targetTotal = Math.max(1, state.targetTotal + Number(btn.dataset.deltaSets) * s);
+      renderDetail();
+      saveState();
     });
   });
-
-  document.querySelectorAll('[data-set-sets]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const s = Number(getActiveRecipe().finalStackSize) || 64;
-      state.targetTotal = Number(btn.dataset.setSets) * s;
-      renderAll();
-    });
+  document.getElementById('btnSetOneChest').addEventListener('click', () => {
+    const s = Number(getActiveRecipe().finalStackSize) || 64;
+    state.targetTotal = 54 * s;
+    renderDetail();
+    saveState();
   });
 
-  document.getElementById('btnBestMultiple').addEventListener('click', (e) => {
-    const mult = Math.max(1, Number(e.currentTarget.dataset.mult) || 1);
+  function alignZeroSurplus() {
+    const recipe = getActiveRecipe();
+    const mult = findZeroSurplusMultiple(recipe);
     const cur = Math.max(1, state.targetTotal);
     state.targetTotal = Math.ceil(cur / mult) * mult;
-    renderAll();
-    showToast(`여분 0 배수(${mult}개 단위)로 목표를 ${fmtNum(state.targetTotal)}개로 맞췄습니다.`);
-  });
+    renderDetail();
+    saveState();
+    showToast(`여분 0 배수(${mult}개 단위)로 맞췄습니다.`);
+  }
+  document.getElementById('btnAlignZeroSurplus').addEventListener('click', alignZeroSurplus);
+  document.getElementById('surplusPill').addEventListener('click', alignZeroSurplus);
 
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      currentTab = btn.dataset.tab;
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${currentTab}`));
-      if (currentTab === 'editor') renderEditorTab();
-    });
-  });
-
-  document.getElementById('rawTableBody').addEventListener('change', (e) => {
+  document.getElementById('materialsTableBody').addEventListener('change', (e) => {
+    if (!e.target.classList.contains('raw-check')) return;
     const recipe = getActiveRecipe();
-    if (e.target.classList.contains('raw-check')) {
-      const item = e.target.dataset.item;
-      if (!state.checkedRaw[recipe.id]) state.checkedRaw[recipe.id] = {};
-      state.checkedRaw[recipe.id][item] = e.target.checked;
-      e.target.closest('tr').classList.toggle('checked-row', e.target.checked);
-      const plan = computePlan(recipe, state.targetTotal, true);
-      updateRawProgress(plan);
-      saveState();
-    } else if (e.target.classList.contains('raw-stack-sel')) {
-      const item = e.target.dataset.item;
-      state.stackSizes[item] = Number(e.target.value) || 64;
-      renderAll();
-    }
+    const item = e.target.dataset.item;
+    if (!state.checkedRaw[recipe.id]) state.checkedRaw[recipe.id] = {};
+    state.checkedRaw[recipe.id][item] = e.target.checked;
+    e.target.closest('tr').classList.toggle('done-row', e.target.checked);
+    updateMaterialsProgress(computePlan(recipe, state.targetTotal, true));
+    saveState();
   });
 
-  document.getElementById('rawTableBody').addEventListener('input', (e) => {
+  document.getElementById('materialsTableBody').addEventListener('input', (e) => {
     if (!e.target.classList.contains('raw-own-sets') && !e.target.classList.contains('raw-own-rem')) return;
     const recipe = getActiveRecipe();
     const item = e.target.dataset.item;
     const row = e.target.closest('tr');
-    const stackSize = getStackSize(item);
-    const setsInput = row.querySelector('.raw-own-sets');
-    const remInput = row.querySelector('.raw-own-rem');
-    const sets = setsInput ? Math.max(0, Number(setsInput.value) || 0) : 0;
-    const rem = remInput ? Math.max(0, Number(remInput.value) || 0) : 0;
+    const s = getStackSize(item);
+    const setsIn = row.querySelector('.raw-own-sets');
+    const remIn = row.querySelector('.raw-own-rem');
+    const sets = setsIn ? Math.max(0, Number(setsIn.value) || 0) : 0;
+    const rem = remIn ? Math.max(0, Number(remIn.value) || 0) : 0;
     if (!state.ownedRaw[recipe.id]) state.ownedRaw[recipe.id] = {};
-    state.ownedRaw[recipe.id][item] = sets * stackSize + rem;
-    updateRawRowOnly(item);
+    state.ownedRaw[recipe.id][item] = sets * s + rem;
+    updateMaterialRowOnly(item);
   });
 
-  document.getElementById('btnCopyRaw').addEventListener('click', () => {
+  document.getElementById('btnCopyMaterials').addEventListener('click', () => {
     const recipe = getActiveRecipe();
     const plan = computePlan(recipe, state.targetTotal, true);
-    const finalStack = Number(recipe.finalStackSize) || 64;
+    const s = Number(recipe.finalStackSize) || 64;
     const lines = [
-      `[${recipe.name} 파밍 리스트] 목표: ${fmtStacks(state.targetTotal, finalStack)} (총 ${fmtNum(state.targetTotal)}개)`,
+      `[${recipe.name} 재료 목록] 목표: ${fmtChestUnits(state.targetTotal, s)} (${fmtSubSetsAndCount(state.targetTotal, s)})`,
       '----------------------------------------',
-      ...plan.rawList.map(i =>
-        `- ${i.name}: ${fmtStacks(i.netNeed, i.stackSize)} (총 ${fmtNum(i.netNeed)}개 / ${i.slots}칸)`
-      )
+      ...plan.rawList.map(i => `- ${i.name}: ${fmtChestUnits(i.netNeed, i.stackSize)} (${fmtSubSetsAndCount(i.netNeed, i.stackSize)} / ${i.slots}칸)`)
     ];
     navigator.clipboard?.writeText(lines.join('\n'))
-      .then(() => showToast('파밍 리스트가 클립보드에 복사되었습니다.'))
-      .catch(() => showToast('복사에 실패했습니다. 브라우저 권한을 확인하세요.'));
+      .then(() => showToast('파밍 목록을 클립보드에 복사했습니다.'))
+      .catch(() => showToast('복사에 실패했습니다.'));
   });
 
-  document.getElementById('btnResetOwnedRaw').addEventListener('click', () => {
-    const recipe = getActiveRecipe();
-    state.ownedRaw[recipe.id] = {};
-    state.checkedRaw[recipe.id] = {};
-    renderAll();
-    showToast('원재료 보유량과 체크를 초기화했습니다.');
+  document.getElementById('btnResetMaterials').addEventListener('click', () => {
+    const id = getActiveRecipe().id;
+    state.ownedRaw[id] = {};
+    state.checkedRaw[id] = {};
+    renderDetail();
+    saveState();
+    showToast('보유량과 체크를 초기화했습니다.');
   });
 
   document.getElementById('stagesContainer').addEventListener('click', (e) => {
     const recipe = getActiveRecipe();
     if (e.target.classList.contains('inv-mode-btn')) {
       const idx = e.target.dataset.stage;
-      const mode = e.target.dataset.mode;
       if (!state.stageViewMode[recipe.id]) state.stageViewMode[recipe.id] = {};
-      state.stageViewMode[recipe.id][idx] = mode;
-      renderAll();
+      state.stageViewMode[recipe.id][idx] = e.target.dataset.mode;
+      renderDetail();
+      saveState();
     } else if (e.target.classList.contains('cycle-btn')) {
       const idx = e.target.dataset.stage;
       if (!state.stageCycles[recipe.id]) state.stageCycles[recipe.id] = {};
       const cur = Number(state.stageCycles[recipe.id][idx]) || 0;
-      if (e.target.dataset.set !== undefined) {
-        state.stageCycles[recipe.id][idx] = Number(e.target.dataset.set);
-      } else {
-        state.stageCycles[recipe.id][idx] = Math.max(0, cur + Number(e.target.dataset.delta));
-      }
-      renderAll();
+      state.stageCycles[recipe.id][idx] = e.target.dataset.set !== undefined
+        ? Number(e.target.dataset.set)
+        : Math.max(0, cur + Number(e.target.dataset.delta));
+      renderDetail();
+      saveState();
     }
   });
 
@@ -2324,105 +3088,143 @@
     if (!e.target.classList.contains('stage-own-sets') && !e.target.classList.contains('stage-own-rem')) return;
     const recipe = getActiveRecipe();
     const outName = e.target.dataset.output;
-    const wrap = e.target.closest('.own-input');
-    const stackSize = getStackSize(outName);
-    const setsInput = wrap.querySelector('.stage-own-sets');
-    const remInput = wrap.querySelector('.stage-own-rem');
-    const sets = setsInput ? Math.max(0, Number(setsInput.value) || 0) : 0;
-    const rem = remInput ? Math.max(0, Number(remInput.value) || 0) : 0;
+    const wrap = e.target.closest('.own-inputs');
+    const s = getStackSize(outName);
+    const setsIn = wrap.querySelector('.stage-own-sets');
+    const remIn = wrap.querySelector('.stage-own-rem');
+    const sets = setsIn ? Math.max(0, Number(setsIn.value) || 0) : 0;
+    const rem = remIn ? Math.max(0, Number(remIn.value) || 0) : 0;
     if (!state.ownedStage[recipe.id]) state.ownedStage[recipe.id] = {};
-    state.ownedStage[recipe.id][outName] = sets * stackSize + rem;
-    renderAll();
+    state.ownedStage[recipe.id][outName] = sets * s + rem;
+    renderDetail();
+    saveState();
   });
 
   document.getElementById('btnResetCycles').addEventListener('click', () => {
     state.stageCycles[getActiveRecipe().id] = {};
-    renderAll();
-    showToast('진행 사이클을 초기화했습니다.');
+    renderDetail();
+    saveState();
+    showToast('제작 진행 횟수를 초기화했습니다.');
   });
-
-  document.getElementById('btnResetOwnedStage').addEventListener('click', () => {
+  document.getElementById('btnResetStageOwned').addEventListener('click', () => {
     state.ownedStage[getActiveRecipe().id] = {};
-    renderAll();
+    renderDetail();
+    saveState();
     showToast('중간재 보유량을 초기화했습니다.');
   });
 
-  document.getElementById('btnNewRecipe').addEventListener('click', () => {
-    const newId = 'recipe_' + Date.now();
-    const newRec = {
-      id: newId,
-      name: '새 공업품',
-      finalStackSize: 64,
-      stages: [
-        {
-          label: '1차 공업품',
-          outputName: '1차 부품',
-          outputQty: 1,
-          ingredients: [{ name: '철', qty: 2 }, { name: '석탄', qty: 1 }]
-        },
-        {
-          label: '완성품',
-          outputName: '새 공업품',
-          outputQty: 1,
-          ingredients: [{ name: '1차 부품', qty: 2 }, { name: '다이아몬드', qty: 1 }]
-        }
-      ]
+  document.querySelectorAll('[data-close-modal]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.getElementById(btn.dataset.closeModal).classList.remove('open');
+    });
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(bg => {
+    bg.addEventListener('click', (e) => {
+      if (e.target === bg) bg.classList.remove('open');
+    });
+  });
+
+  document.getElementById('btnOpenSettings').addEventListener('click', () => {
+    document.getElementById('settingsModal').classList.add('open');
+  });
+  document.getElementById('btnThemeLight').addEventListener('click', () => { applyTheme('light'); saveState(); });
+  document.getElementById('btnThemeDark').addEventListener('click', () => { applyTheme('dark'); saveState(); });
+  document.getElementById('btnFontDefault').addEventListener('click', () => { applyFont('default'); saveState(); });
+  document.getElementById('btnFontPixel').addEventListener('click', () => { applyFont('pixel'); saveState(); });
+
+  document.getElementById('btnDownloadFixedHtml').addEventListener('click', () => {
+    const newVer = String(Date.now());
+    const safeJson = JSON.stringify(state.recipes, null, 2).replace(/<\//g, '<\\/');
+    const regex = /(<script id="default-recipes-data" type="application\/json" data-preset-version=")[^"]*("[^>]*>)[\s\S]*?(<\/script>)/;
+    if (!regex.test(INITIAL_HTML_SNAPSHOT)) { showToast('내보내기에 실패했습니다.'); return; }
+    const newHtml = INITIAL_HTML_SNAPSHOT.replace(regex, (_, p1, p2, p3) => `${p1}${newVer}${p2}\n${safeJson}\n${p3}`);
+    triggerDownload(newHtml, 'index.html', 'text/html;charset=utf-8');
+    showToast(`설계도 ${state.recipes.length}종이 고정된 index.html을 다운로드했습니다.`);
+  });
+
+  document.getElementById('btnDownloadAllJson').addEventListener('click', () => {
+    const fname = `noblecity_recipes_전체${state.recipes.length}종_${formatDateStamp()}.json`;
+    triggerDownload(JSON.stringify(state.recipes, null, 2), fname, 'application/json;charset=utf-8');
+    showToast(`'${fname}' 파일을 다운로드했습니다.`);
+  });
+
+  document.getElementById('btnCopyAllJson').addEventListener('click', () => {
+    const json = JSON.stringify(state.recipes, null, 2);
+    document.getElementById('jsonTextArea').value = json;
+    navigator.clipboard?.writeText(json)
+      .then(() => showToast('전체 JSON이 복사되었습니다.'))
+      .catch(() => showToast('텍스트 영역에 출력했습니다.'));
+  });
+
+  document.getElementById('btnLoadJsonFile').addEventListener('click', () => {
+    document.getElementById('jsonFileInput').click();
+  });
+  document.getElementById('jsonFileInput').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const txt = String(reader.result || '');
+      document.getElementById('jsonTextArea').value = txt;
+      importRecipeJsonText(txt);
+      e.target.value = '';
     };
-    state.recipes.push(newRec);
-    state.activeRecipeId = newId;
-    draftRecipe = null;
-    currentTab = 'editor';
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'editor'));
-    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-editor'));
+    reader.readAsText(file, 'utf-8');
+  });
+  document.getElementById('btnImportJsonText').addEventListener('click', () => {
+    importRecipeJsonText(document.getElementById('jsonTextArea').value);
+  });
+  document.getElementById('btnRestoreDefaults').addEventListener('click', () => {
+    if (!confirm('내장된 기본 설계도 목록으로 초기화할까요?')) return;
+    const preset = getEmbeddedPresetInfo().recipes;
+    state.recipes = JSON.parse(JSON.stringify(preset));
+    state.activeRecipeId = state.recipes[0].id;
     renderAll();
-    showToast('새 공업품이 추가되었습니다. 레시피를 편집한 뒤 저장하세요.');
+    showToast('기본 프리셋을 복구했습니다.');
   });
 
-  document.getElementById('editRecipeName').addEventListener('input', (e) => {
-    if (draftRecipe) draftRecipe.name = e.target.value;
-  });
+  document.getElementById('edName').addEventListener('input', (e) => { if (draftRecipe) draftRecipe.name = e.target.value; });
+  document.getElementById('edCategory').addEventListener('change', (e) => { if (draftRecipe) draftRecipe.category = e.target.value; });
+  document.getElementById('edStackSize').addEventListener('change', (e) => { if (draftRecipe) draftRecipe.finalStackSize = Number(e.target.value) || 64; });
 
-  document.getElementById('editorStagesWrap').addEventListener('input', (e) => {
+  document.getElementById('editorStagesList').addEventListener('input', (e) => {
     if (!draftRecipe) return;
     const s = Number(e.target.dataset.s);
     const i = Number(e.target.dataset.i);
-    if (e.target.classList.contains('ed-stage-label')) draftRecipe.stages[s].label = e.target.value;
-    else if (e.target.classList.contains('ed-out-name')) draftRecipe.stages[s].outputName = e.target.value;
-    else if (e.target.classList.contains('ed-out-qty')) draftRecipe.stages[s].outputQty = Math.max(1, Number(e.target.value) || 1);
+    if (e.target.classList.contains('ed-st-label')) draftRecipe.stages[s].label = e.target.value;
+    else if (e.target.classList.contains('ed-st-out')) draftRecipe.stages[s].outputName = e.target.value;
+    else if (e.target.classList.contains('ed-st-qty')) draftRecipe.stages[s].outputQty = Math.max(1, Number(e.target.value) || 1);
     else if (e.target.classList.contains('ed-ing-name')) draftRecipe.stages[s].ingredients[i].name = e.target.value;
     else if (e.target.classList.contains('ed-ing-qty')) draftRecipe.stages[s].ingredients[i].qty = Math.max(1, Number(e.target.value) || 1);
   });
 
-  document.getElementById('editorStagesWrap').addEventListener('click', (e) => {
+  document.getElementById('editorStagesList').addEventListener('click', (e) => {
     if (!draftRecipe) return;
     const s = Number(e.target.dataset.s);
     if (e.target.classList.contains('ed-add-ing')) {
       draftRecipe.stages[s].ingredients.push({ name: '새 재료', qty: 1 });
-      renderEditorTab();
+      renderEditorStages();
     } else if (e.target.classList.contains('ed-del-ing')) {
       const i = Number(e.target.dataset.i);
       if (draftRecipe.stages[s].ingredients.length > 1) {
         draftRecipe.stages[s].ingredients.splice(i, 1);
-        renderEditorTab();
+        renderEditorStages();
       }
-    } else if (e.target.classList.contains('ed-del-stage')) {
+    } else if (e.target.classList.contains('ed-del-st')) {
       if (draftRecipe.stages.length > 1) {
         draftRecipe.stages.splice(s, 1);
-        renderEditorTab();
+        renderEditorStages();
       }
-    } else if (e.target.classList.contains('ed-move-stage')) {
-      const dir = Number(e.target.dataset.dir);
-      const target = s + dir;
-      if (target >= 0 && target < draftRecipe.stages.length) {
-        const tmp = draftRecipe.stages[s];
-        draftRecipe.stages[s] = draftRecipe.stages[target];
-        draftRecipe.stages[target] = tmp;
-        renderEditorTab();
+    } else if (e.target.classList.contains('ed-move-st')) {
+      const t = s + Number(e.target.dataset.dir);
+      if (t >= 0 && t < draftRecipe.stages.length) {
+        [draftRecipe.stages[s], draftRecipe.stages[t]] = [draftRecipe.stages[t], draftRecipe.stages[s]];
+        renderEditorStages();
       }
     }
   });
 
-  document.getElementById('btnAddStage').addEventListener('click', () => {
+  document.getElementById('btnEdAddStage').addEventListener('click', () => {
     if (!draftRecipe) return;
     const prev = draftRecipe.stages[draftRecipe.stages.length - 1];
     const num = draftRecipe.stages.length + 1;
@@ -2432,124 +3234,67 @@
       outputQty: 1,
       ingredients: [{ name: prev ? prev.outputName : '재료', qty: 1 }]
     });
-    renderEditorTab();
+    renderEditorStages();
   });
 
-  document.getElementById('btnSaveRecipe').addEventListener('click', () => {
+  document.getElementById('btnDownloadSingleJson').addEventListener('click', () => {
+    const r = getActiveRecipe();
+    const fname = `${sanitizeFilename(r.name)}_recipe.json`;
+    triggerDownload(JSON.stringify(r, null, 2), fname, 'application/json;charset=utf-8');
+    showToast(`'${fname}' 파일을 다운로드했습니다.`);
+  });
+
+  document.getElementById('btnEdDuplicate').addEventListener('click', () => {
+    const copy = JSON.parse(JSON.stringify(getActiveRecipe()));
+    copy.id = 'recipe_' + Date.now();
+    copy.name = copy.name + ' (복사본)';
+    state.recipes.push(copy);
+    state.activeRecipeId = copy.id;
+    document.getElementById('editorModal').classList.remove('open');
+    renderAll();
+    showToast('설계도를 복제했습니다.');
+  });
+
+  document.getElementById('btnEdDelete').addEventListener('click', () => {
+    if (state.recipes.length <= 1) { showToast('최소 1개의 설계도는 남아 있어야 합니다.'); return; }
+    if (!confirm(`'${getActiveRecipe().name}' 설계도를 삭제할까요?`)) return;
+    state.recipes = state.recipes.filter(r => r.id !== state.activeRecipeId);
+    state.activeRecipeId = state.recipes[0].id;
+    document.getElementById('editorModal').classList.remove('open');
+    currentView = 'gallery';
+    renderAll();
+    showToast('설계도를 삭제했습니다.');
+  });
+
+  document.getElementById('btnEdSave').addEventListener('click', () => {
     if (!draftRecipe) return;
-    const cleanName = draftRecipe.name.trim() || '이름 없는 공업품';
-    draftRecipe.name = cleanName;
-    for (const st of draftRecipe.stages) {
+    const clean = JSON.parse(JSON.stringify(draftRecipe));
+    const isNew = clean._isNew;
+    delete clean._isNew;
+    clean.name = (clean.name || '').trim() || '이름 없는 공업품';
+    for (const st of clean.stages) {
       st.outputName = (st.outputName || '').trim() || '결과물';
       st.outputQty = Math.max(1, Number(st.outputQty) || 1);
       st.ingredients = st.ingredients
         .map(ing => ({ name: (ing.name || '').trim(), qty: Math.max(1, Number(ing.qty) || 1) }))
         .filter(ing => ing.name.length > 0);
       if (st.ingredients.length === 0) {
-        showToast('모든 단계에는 최소 1개 이상의 재료 이름이 필요합니다.');
+        showToast('모든 단계에 최소 1개 이상의 재료가 필요합니다.');
         return;
       }
     }
-    const idx = state.recipes.findIndex(r => r.id === draftRecipe.id);
-    if (idx >= 0) state.recipes[idx] = JSON.parse(JSON.stringify(draftRecipe));
-    renderAll();
-    showToast('레시피가 저장되고 계산에 반영되었습니다.');
-  });
-
-  document.getElementById('btnDuplicateRecipe').addEventListener('click', () => {
-    const copy = JSON.parse(JSON.stringify(getActiveRecipe()));
-    copy.id = 'recipe_' + Date.now();
-    copy.name = copy.name + ' (복사본)';
-    state.recipes.push(copy);
-    state.activeRecipeId = copy.id;
-    draftRecipe = null;
-    renderAll();
-    showToast('레시피를 복제했습니다.');
-  });
-
-  document.getElementById('btnDeleteRecipe').addEventListener('click', () => {
-    if (state.recipes.length <= 1) {
-      showToast('최소 1개의 레시피는 남아 있어야 합니다.');
-      return;
+    if (isNew) {
+      state.recipes.push(clean);
+      state.activeRecipeId = clean.id;
+      currentView = 'detail';
+    } else {
+      const idx = state.recipes.findIndex(r => r.id === clean.id);
+      if (idx >= 0) state.recipes[idx] = clean;
     }
-    if (!confirm(`'${getActiveRecipe().name}' 레시피를 삭제할까요?`)) return;
-    state.recipes = state.recipes.filter(r => r.id !== state.activeRecipeId);
-    state.activeRecipeId = state.recipes[0].id;
-    draftRecipe = null;
+    document.getElementById('editorModal').classList.remove('open');
+    craftingPreviewIdx = -1;
     renderAll();
-    showToast('레시피를 삭제했습니다.');
-  });
-
-  document.getElementById('btnResetDefault').addEventListener('click', () => {
-    if (!confirm('이 HTML 파일에 내장된 기본 프리셋 목록 전체로 초기화할까요?')) return;
-    const defaults = createDefaultRecipes();
-    state.recipes = defaults;
-    state.activeRecipeId = defaults[0].id;
-    draftRecipe = null;
-    renderAll();
-    showToast(`내장 기본 프리셋 ${defaults.length}종을 복구했습니다.`);
-  });
-
-  // 현재 레시피가 영구 고정된 index.html 파일 다운로드
-  document.getElementById('btnDownloadFixedHtml').addEventListener('click', () => {
-    const newVersion = String(Date.now());
-    const safeJson = JSON.stringify(state.recipes, null, 2).replace(/<\//g, '<\\/');
-    const regex = /(<script id="default-recipes-data" type="application\/json" data-preset-version=")[^"]*("[^>]*>)[\s\S]*?(<\/script>)/;
-    if (!regex.test(INITIAL_HTML_SNAPSHOT)) {
-      showToast('HTML 내보내기에 실패했습니다.');
-      return;
-    }
-    const newHtml = INITIAL_HTML_SNAPSHOT.replace(regex, (_, p1, p2, p3) => {
-      return `${p1}${newVersion}${p2}\n${safeJson}\n${p3}`;
-    });
-    triggerDownload(newHtml, 'index.html', 'text/html;charset=utf-8');
-    showToast(`레시피 ${state.recipes.length}종이 고정된 index.html을 다운로드했습니다.`);
-  });
-
-  // 현재 선택된 레시피만 개별 이름으로 JSON 다운로드
-  document.getElementById('btnDownloadSingleJson').addEventListener('click', () => {
-    const recipe = getActiveRecipe();
-    const json = JSON.stringify(recipe, null, 2);
-    const fname = `${sanitizeFilename(recipe.name)}_recipe.json`;
-    triggerDownload(json, fname, 'application/json;charset=utf-8');
-    showToast(`'${fname}' 파일을 다운로드했습니다.`);
-  });
-
-  // 전체 레시피 JSON 다운로드 (개수 + 날짜 포함)
-  document.getElementById('btnDownloadAllJson').addEventListener('click', () => {
-    const json = JSON.stringify(state.recipes, null, 2);
-    const fname = `mc_recipes_전체${state.recipes.length}종_${formatDateStamp()}.json`;
-    triggerDownload(json, fname, 'application/json;charset=utf-8');
-    showToast(`'${fname}' 파일을 다운로드했습니다.`);
-  });
-
-  document.getElementById('btnExportJson').addEventListener('click', () => {
-    const json = JSON.stringify(state.recipes, null, 2);
-    document.getElementById('jsonArea').value = json;
-    navigator.clipboard?.writeText(json)
-      .then(() => showToast('전체 레시피 JSON이 복사되었습니다.'))
-      .catch(() => showToast('텍스트 영역에 JSON을 출력했습니다.'));
-  });
-
-  document.getElementById('btnLoadJsonFile').addEventListener('click', () => {
-    document.getElementById('jsonFileInput').click();
-  });
-
-  document.getElementById('jsonFileInput').addEventListener('change', (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const text = String(reader.result || '');
-      document.getElementById('jsonArea').value = text;
-      importRecipeJsonText(text);
-      e.target.value = '';
-    };
-    reader.readAsText(file, 'utf-8');
-  });
-
-  document.getElementById('btnImportJson').addEventListener('click', () => {
-    importRecipeJsonText(document.getElementById('jsonArea').value);
+    showToast('설계도가 저장되었습니다.');
   });
 
   renderAll();
