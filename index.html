@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>노블시티 공업품 계산기 (0.2.2 ver)</title>
+<title>노블시티 공업품 계산기 (0.3.0 ver)</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css" />
 <style>
   :root {
@@ -32,6 +32,7 @@
     --inv-panel-bg: #f1f3f5;
     --slot-bg: #ffffff;
     --slot-border: #ced4da;
+    --missing-img-bg: #adb5bd;
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
     --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.08);
     --radius: 10px;
@@ -66,6 +67,7 @@
     --inv-panel-bg: #15181d;
     --slot-bg: #1f242c;
     --slot-border: #363d49;
+    --missing-img-bg: #525a66;
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
     --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
   }
@@ -270,15 +272,19 @@
 
   /* ===================== 아이템 이미지 & 단색 임시 이미지 ===================== */
   .pixel-img {
-    image-rendering: pixelated;
+    image-rendering: auto;
     object-fit: contain;
     display: block;
+  }
+  .blueprint-thumb .pixel-img {
+    image-rendering: pixelated;
   }
   .solid-placeholder {
     display: block;
     width: 100%;
     height: 100%;
     border-radius: inherit;
+    background: var(--missing-img-bg);
   }
 
   /* ===================== 화면 1: 설계도 선택 갤러리 ===================== */
@@ -594,12 +600,12 @@
   }
   .mc-grid-3x3 {
     display: grid;
-    grid-template-columns: repeat(3, 42px);
-    gap: 3px;
+    grid-template-columns: repeat(3, 44px);
+    gap: 2px;
   }
   .mc-slot {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
     background: var(--mc-slot);
     border-top: 2px solid var(--mc-slot-dark);
     border-left: 2px solid var(--mc-slot-dark);
@@ -613,8 +619,9 @@
     user-select: none;
   }
   .mc-slot.result-slot {
-    width: 48px;
-    height: 48px;
+    width: 50px;
+    height: 50px;
+    padding: 5px;
   }
   .mc-slot img {
     width: 100%;
@@ -623,7 +630,7 @@
   .mc-slot-swatch {
     width: 100%;
     height: 100%;
-    border-radius: 3px;
+    border-radius: 2px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -632,10 +639,22 @@
     position: absolute;
     right: 2px;
     bottom: 1px;
-    font-size: 0.7rem;
+    font-size: 0.96rem;
+    line-height: 1;
     font-weight: 800;
+    letter-spacing: -0.02em;
     color: #ffffff;
-    text-shadow: 1px 1px 0 #000, -1px -1px 0 rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+    text-shadow:
+      -1px -1px 0 #111111,
+       0px -1px 0 #111111,
+       1px -1px 0 #111111,
+      -1px  0px 0 #111111,
+       1px  0px 0 #111111,
+      -1px  1px 0 #111111,
+       0px  1px 0 #111111,
+       1px  1px 0 #111111,
+       2px  2px 0 rgba(0, 0, 0, 0.7);
   }
   .mc-arrow {
     font-size: 1.35rem;
@@ -788,8 +807,8 @@
     font-weight: 600;
   }
   .item-icon-slot {
-    width: 26px;
-    height: 26px;
+    width: 30px;
+    height: 30px;
     border-radius: 5px;
     overflow: hidden;
     background: var(--surface-subtle);
@@ -797,11 +816,12 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    padding: 2px;
     flex-shrink: 0;
   }
   .item-icon-slot img {
-    width: 22px;
-    height: 22px;
+    width: 100%;
+    height: 100%;
   }
   .qty-main {
     font-weight: 700;
@@ -912,47 +932,70 @@
     border-radius: 8px;
     padding: 12px;
   }
+  .mc-inv-frame {
+    background: var(--mc-bg);
+    border: 2px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 8px;
+  }
   .inv-grid {
     display: grid;
     grid-template-columns: repeat(9, minmax(0, 1fr));
-    gap: 4px;
+    gap: 2px;
   }
   .inv-hotbar {
     margin-top: 8px;
     padding-top: 8px;
-    border-top: 1px dashed var(--border-strong);
+    border-top: 2px solid var(--mc-slot-dark);
   }
   .inv-slot {
     aspect-ratio: 1 / 1;
-    background: var(--slot-bg);
-    border: 1px solid var(--slot-border);
-    border-radius: 4px;
+    background: var(--mc-slot);
+    border-top: 2px solid var(--mc-slot-dark);
+    border-left: 2px solid var(--mc-slot-dark);
+    border-right: 2px solid var(--mc-slot-light);
+    border-bottom: 2px solid var(--mc-slot-light);
+    border-radius: 0;
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 3px;
+    padding: 4px;
     overflow: hidden;
     user-select: none;
   }
-  .inv-slot.filled { border-width: 1.5px; }
   .inv-slot img {
-    width: 82%;
-    height: 82%;
+    width: 100%;
+    height: 100%;
   }
   .inv-slot-swatch {
     width: 100%;
     height: 100%;
-    border-radius: 3px;
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
   .inv-slot-qty {
     position: absolute;
     right: 2px;
     bottom: 1px;
-    font-size: 0.68rem;
+    font-size: clamp(0.76rem, 1.35vw, 0.96rem);
+    line-height: 1;
     font-weight: 800;
+    letter-spacing: -0.02em;
     color: #ffffff;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+    pointer-events: none;
+    text-shadow:
+      -1px -1px 0 #111111,
+       0px -1px 0 #111111,
+       1px -1px 0 #111111,
+      -1px  0px 0 #111111,
+       1px  0px 0 #111111,
+      -1px  1px 0 #111111,
+       0px  1px 0 #111111,
+       1px  1px 0 #111111,
+       2px  2px 0 rgba(0, 0, 0, 0.7);
   }
   .inv-legend {
     display: flex;
@@ -971,8 +1014,8 @@
     padding: 3px 8px;
   }
   .legend-icon {
-    width: 14px;
-    height: 14px;
+    width: 18px;
+    height: 18px;
     border-radius: 3px;
     overflow: hidden;
     display: inline-flex;
@@ -1108,7 +1151,7 @@
   <header class="topbar">
     <div class="brand" id="brandHome" title="설계도 목록으로 이동">
       <h1>노블시티 공업품 계산기</h1>
-      <span class="ver-tag">0.2.2 ver</span>
+      <span class="ver-tag">0.3.0 ver</span>
     </div>
     <div class="topbar-right">
       <button id="btnOpenSettings">⚙️ 설정</button>
@@ -1406,7 +1449,7 @@
   <div class="toast" id="toast"></div>
 
 <!-- 기본 프리셋 데이터 -->
-<script id="default-recipes-data" type="application/json" data-preset-version="0.2.2_20261223">
+<script id="default-recipes-data" type="application/json" data-preset-version="0.3.0_20261223">
 [
   {
     "id": "premium_smartphone",
@@ -2022,7 +2065,10 @@
   "금 조각": "images/gold_nugget.png",
   "다이아몬드": "images/diamond.png",
   "에메랄드": "images/emerald.png",
-  "청금석": "images/lapis_lazuli.png"
+  "청금석": "images/lapis_lazuli.png",
+  "유리판": "images/glass.png",
+  "유리": "images/glass.png",
+  "가죽": "images/leather.png"
 }
 </script>
 
@@ -2247,14 +2293,13 @@
     return palette[Math.abs(h) % palette.length];
   }
 
-  // 이미지가 있으면 <img> 출력, 없으면 단색 배경의 임시 이미지 출력
+  // 이미지가 있으면 <img> 출력, 없으면 회색 단색 임시 이미지 출력
   function renderItemGraphic(name, customUrl = '') {
     const url = customUrl || getItemImageUrl(name);
-    const col = itemColor(name);
     if (url) {
-      return `<img src="${esc(url)}" alt="${esc(name)}" class="pixel-img" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'solid-placeholder',style:'background:${col};'}))" />`;
+      return `<img src="${esc(url)}" alt="${esc(name)}" class="pixel-img" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'solid-placeholder'}))" />`;
     }
-    return `<span class="solid-placeholder" style="background:${col};" aria-label="${esc(name)} 임시 이미지"></span>`;
+    return `<span class="solid-placeholder" aria-label="${esc(name)} 임시 이미지"></span>`;
   }
 
   function sanitizeFilename(name) {
@@ -2604,9 +2649,8 @@
       const s = batch.slots[i];
       let cell = `<div class="inv-slot"></div>`;
       if (s) {
-        const col = itemColor(s.name);
         cell = `
-          <div class="inv-slot filled" style="border-color:${col};" title="${esc(s.name)} ${s.qty}개">
+          <div class="inv-slot filled" title="${esc(s.name)} ${s.qty}개">
             <div class="inv-slot-swatch">${renderItemGraphic(s.name)}</div>
             <span class="inv-slot-qty">${s.qty}</span>
           </div>
@@ -2630,8 +2674,10 @@
           <span>인벤토리 배치도 (27칸 + 핫바 9칸)</span>
           <span>사용 칸: <strong>${batch.usedSlots} / 36칸</strong></span>
         </div>
-        <div class="inv-grid">${main.join('')}</div>
-        <div class="inv-grid inv-hotbar">${hotbar.join('')}</div>
+        <div class="mc-inv-frame">
+          <div class="inv-grid">${main.join('')}</div>
+          <div class="inv-grid inv-hotbar">${hotbar.join('')}</div>
+        </div>
         <div class="inv-legend">${legend}</div>
       </div>
     `;
