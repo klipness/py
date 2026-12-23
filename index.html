@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>노블시티 공업품 계산기 (0.6.1 ver)</title>
+<title>노블시티 공업품 계산기 (0.6.2 ver)</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css" />
 <style>
   :root {
@@ -1244,7 +1244,7 @@
   <header class="topbar">
     <div class="brand" id="brandHome" title="설계도 목록으로 이동">
       <h1>노블시티 공업품 계산기</h1>
-      <span class="ver-tag">0.6.1 ver</span>
+      <span class="ver-tag">0.6.2 ver</span>
     </div>
     <div class="topbar-right">
       <button id="btnOpenSettings">⚙️ 설정</button>
@@ -1256,7 +1256,7 @@
     <aside class="sidebar">
       <div class="sidebar-section-label">메뉴</div>
       <button class="nav-item active" data-nav="calculator">공업품 계산기</button>
-      <button class="nav-item" data-nav="simulator">시뮬레이터</button>
+      <button class="nav-item" data-nav="simulator">뽑기 시뮬레이터</button>
       <button class="nav-item placeholder" disabled>추후 추가 예정</button>
     </aside>
 
@@ -1463,7 +1463,7 @@
       <!-- 사이드바: 시뮬레이터 (미구현 안내) -->
       <section id="view-simulator" style="display:none;">
         <div class="placeholder-page">
-          <h2 style="margin:0 0 8px;font-size:1.15rem;color:var(--text);">시뮬레이터</h2>
+          <h2 style="margin:0 0 8px;font-size:1.15rem;color:var(--text);">뽑기 시뮬레이터</h2>
           <p style="margin:0;font-size:0.9rem;">추후 업데이트에서 추가될 예정입니다.</p>
         </div>
       </section>
@@ -1517,6 +1517,10 @@
             <button class="btn-sm btn-primary" id="btnImportJsonText">텍스트 JSON 적용</button>
           </div>
         </div>
+
+        <p style="margin:2px 0 0;text-align:center;font-size:0.74rem;color:var(--text-muted);">
+          본 웹 앱은 AI(생성형 인공지능)의 도움을 받아 작성된 작업물입니다.
+        </p>
       </div>
     </div>
   </div>
@@ -5953,7 +5957,7 @@
     const recipe = getActiveRecipe();
     const checkedMap = state.checkedRaw[recipe.id] || {};
     const total = plan.rawList.length;
-    const done = plan.rawList.filter(i => checkedMap[i.name] || i.netNeed === 0).length;
+    const done = state.targetTotal <= 0 ? 0 : plan.rawList.filter(i => checkedMap[i.name] || i.netNeed === 0).length;
     const pct = total > 0 ? Math.round((done / total) * 100) : 0;
     document.getElementById('rawProgressBar').style.width = `${pct}%`;
     document.getElementById('rawProgressLabel').textContent = `${done}/${total} (${pct}%)`;
@@ -6012,7 +6016,7 @@
       const ip = st.invPlan;
       const totalCycles = ip.totalCycles || 0;
       const doneCycles = Math.min(totalCycles, Math.max(0, Number(cyclesMap[idx]) || 0));
-      const stageDone = totalCycles === 0 || doneCycles >= totalCycles;
+      const stageDone = state.targetTotal > 0 && (totalCycles === 0 || doneCycles >= totalCycles);
 
       let mode = viewMap[idx] || (ip.fullInvs > 0 ? 'full' : 'rem');
       if (mode === 'full' && ip.fullInvs === 0 && ip.remCrafts > 0) mode = 'rem';
@@ -6045,7 +6049,9 @@
       }).join('');
 
       let invHtml = '';
-      if (ip.impossible) {
+      if (state.targetTotal <= 0) {
+        invHtml = `<div style="padding:12px;border-radius:6px;background:var(--amber-soft);color:var(--amber);font-size:0.84rem;">수량을 정확히 입력해주세요.</div>`;
+      } else if (ip.impossible) {
         invHtml = `<div style="padding:12px;border-radius:6px;background:var(--amber-soft);color:var(--amber);font-size:0.84rem;">1회 제작 재료가 36칸을 초과합니다.</div>`;
       } else if (st.crafts === 0) {
         invHtml = `<div style="padding:12px;border-radius:6px;background:var(--green-soft);color:var(--green);font-size:0.84rem;">보유 중인 중간재만으로 충분합니다.</div>`;
