@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>노블시티 공업품 계산기 (0.6.3 ver)</title>
+<title>노블시티 공업품 계산기 (0.7.0 ver)</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css" />
 <style>
   :root {
@@ -379,35 +379,29 @@
     background: var(--primary-soft);
   }
 
-  /* 0.5.0 ver: 한 줄에 6개 컴팩트 버튼 배치 */
+  /* 한 줄에 4개 넉넉한 카드 배치 (핵심 재료 3종 시인성 확보) */
   .blueprint-grid {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
   }
   @media (max-width: 1080px) {
-    .blueprint-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .blueprint-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
-  @media (max-width: 860px) {
-    .blueprint-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  }
-  @media (max-width: 600px) {
-    .blueprint-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  }
-  @media (max-width: 380px) {
-    .blueprint-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 680px) {
+    .blueprint-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   }
 
   .blueprint-card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 9px 7px;
+    border-radius: 10px;
+    padding: 15px 12px 13px;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
     box-shadow: var(--shadow-sm);
   }
@@ -417,9 +411,9 @@
     box-shadow: var(--shadow-md);
   }
   .blueprint-thumb {
-    width: 64px;
-    height: 64px;
-    border-radius: 7px;
+    width: 84px;
+    height: 84px;
+    border-radius: 9px;
     overflow: hidden;
     display: flex;
     align-items: center;
@@ -429,19 +423,19 @@
     flex-shrink: 0;
   }
   .blueprint-thumb img {
-    width: 74%;
-    height: 74%;
+    width: 78%;
+    height: 78%;
   }
   .blueprint-name {
-    font-size: 0.81rem;
+    font-size: 0.94rem;
     font-weight: 700;
     color: var(--text);
     text-align: center;
-    line-height: 1.25;
+    line-height: 1.3;
     word-break: keep-all;
   }
   .blueprint-meta {
-    font-size: 0.7rem;
+    font-size: 0.77rem;
     color: var(--text-muted);
     margin-top: -3px;
   }
@@ -1236,6 +1230,843 @@
     z-index: 200;
   }
   .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* ===================== 화면 3: 시세 분석 ===================== */
+  body.nav-recommend .main-content {
+    max-width: 1640px;
+  }
+
+  .rec-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 318px;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 1220px) {
+    .rec-layout { grid-template-columns: 1fr; }
+  }
+
+  .rec-head-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .rec-head-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .rec-title-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .rec-title-group h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .rec-scope-tag {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+  .rec-cond-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    padding: 8px 10px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .rec-cond-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .rec-controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .rec-chip-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    background: var(--surface-subtle);
+    padding: 3px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+  }
+  .rec-chip {
+    border: none;
+    background: transparent;
+    padding: 5px 10px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+  .rec-chip:hover {
+    color: var(--text);
+    background: var(--surface-hover);
+  }
+  .rec-chip.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: var(--shadow-sm);
+  }
+  .rec-select-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .rec-select-group label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+  .rec-select-group select {
+    padding: 5px 8px;
+    font-size: 0.82rem;
+  }
+
+  .rec-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 10px;
+  }
+  .rec-section-head h3 {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+  }
+  .rec-section-head h3::before {
+    content: "";
+    display: inline-block;
+    width: 3px;
+    height: 14px;
+    background: var(--primary);
+    border-radius: 2px;
+  }
+  .rec-section-sub {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+
+  /* 추천 TOP 3 카드 */
+  .rec-top3-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 860px) {
+    .rec-top3-grid { grid-template-columns: 1fr; }
+  }
+  .rec-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 15px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+  }
+  .rec-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary);
+    box-shadow: var(--shadow-md);
+  }
+  .rec-card.rank-1 {
+    border-color: var(--primary);
+  }
+  .rec-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .rec-rank-badge {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: var(--surface-subtle);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .rec-rank-badge.r1 {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-color: transparent;
+  }
+  .rec-card-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .rec-card-thumb {
+    width: 44px;
+    height: 44px;
+    border-radius: 7px;
+    overflow: hidden;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    flex-shrink: 0;
+  }
+  .rec-card-thumb img { width: 100%; height: 100%; image-rendering: pixelated; }
+  .rec-card-name {
+    font-size: 0.94rem;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.25;
+    word-break: keep-all;
+  }
+  .rec-card-cat {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+  .rec-card-metric {
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 9px 11px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .rec-card-metric-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+  .rec-card-metric-val {
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--primary);
+    white-space: nowrap;
+  }
+  .rec-card-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 12px;
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+  }
+  .rec-card-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .rec-card-meta-row strong {
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  /* 등락 · 기준가 뱃지 */
+  .chg-up { color: var(--red); font-weight: 700; }
+  .chg-down { color: var(--primary); font-weight: 700; }
+  .chg-flat { color: var(--text-muted); font-weight: 600; }
+
+  .eval-pill {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .eval-pill.high { background: var(--green-soft); color: var(--green); }
+  .eval-pill.mid { background: var(--surface-subtle); color: var(--text-secondary); border: 1px solid var(--border); }
+  .eval-pill.low { background: var(--red-soft); color: var(--red); }
+
+  /* 전체 비교 테이블 */
+  .rec-table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-sm);
+  }
+  .rec-table-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    margin-bottom: 12px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .rec-table th, .rec-table td {
+    white-space: nowrap;
+    padding: 11px 12px;
+  }
+  .rec-table tbody tr {
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .rec-table tbody tr:hover {
+    background: var(--surface-subtle);
+  }
+  .rec-table td.num, .rec-table th.num {
+    text-align: right;
+  }
+
+  /* 우측 경제 뉴스 요약 패널 */
+  .news-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+  .news-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .news-panel-head h3 {
+    margin: 0;
+    font-size: 0.94rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .news-date-tag {
+    font-size: 0.73rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--surface-subtle);
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .news-avg-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    font-size: 0.81rem;
+  }
+  .news-sub-title {
+    font-size: 0.77rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    margin: 0 0 6px;
+  }
+  .news-rank-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .news-rank-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.79rem;
+    padding: 4px 6px;
+    border-radius: 5px;
+    background: var(--surface-subtle);
+    white-space: nowrap;
+  }
+  .news-mineral-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .news-mineral-cell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.77rem;
+    padding: 5px 8px;
+    border-radius: 5px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .news-footnote {
+    font-size: 0.73rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* 커스텀 호버 툴팁 (분석 설정 등) */
+  .rec-option-card {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .rec-option-card:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .rec-option-card.selected {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .rec-option-card input[type="radio"] {
+    margin-top: 3px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+  .rec-tooltip-bubble {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: calc(100% + 6px);
+    background: #1c2026;
+    color: #ffffff;
+    font-size: 0.77rem;
+    line-height: 1.45;
+    padding: 8px 10px;
+    border-radius: 6px;
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(4px);
+    transition: opacity 0.15s, transform 0.15s;
+    z-index: 20;
+  }
+  .rec-option-card:hover .rec-tooltip-bubble {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* 시세 분석 설정 모달 (기본 / 고급 탭) */
+  .modal.modal-md { max-width: 660px; }
+  .rec-modal-tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--border);
+    margin: -4px 0 4px;
+  }
+  .rec-modal-tab {
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    padding: 8px 14px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: -1px;
+  }
+  .rec-modal-tab:hover { color: var(--text); background: transparent; }
+  .rec-modal-tab.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    font-weight: 700;
+  }
+  .rec-modal-pane { display: none; flex-direction: column; gap: 14px; }
+  .rec-modal-pane.active { display: flex; }
+
+  .mat-status-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 580px) {
+    .mat-status-grid { grid-template-columns: 1fr; }
+  }
+  .mat-status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 7px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .mat-status-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    min-width: 0;
+  }
+  .mat-status-name .item-icon-slot {
+    width: 24px;
+    height: 24px;
+  }
+  .mat-seg {
+    display: inline-flex;
+    gap: 2px;
+    background: var(--surface-subtle);
+    padding: 2px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .mat-seg-btn {
+    border: none;
+    background: transparent;
+    padding: 3px 7px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    border-radius: 4px;
+  }
+  .mat-seg-btn:hover { background: var(--surface-hover); color: var(--text); }
+  .mat-seg-btn.active-abundant { background: var(--green-soft); color: var(--green); font-weight: 800; }
+  .mat-seg-btn.active-normal { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+  .mat-seg-btn.active-scarce { background: var(--red-soft); color: var(--red); font-weight: 800; }
+
+  .exclude-chip-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .exclude-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .exclude-chip input { margin: 0; accent-color: var(--red); cursor: pointer; }
+  .exclude-chip.checked {
+    border-color: var(--red);
+    background: var(--red-soft);
+    color: var(--red);
+  }
+
+  .wh-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 580px) {
+    .wh-grid { grid-template-columns: 1fr; }
+  }
+  .wh-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 9px;
+    border-radius: 7px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .wh-inputs {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+  }
+  .wh-inputs input {
+    width: 54px;
+    padding: 3px 5px;
+    font-size: 0.8rem;
+  }
+
+
+  /* 갤러리 상단 최신 시세 입력 바 */
+  .gallery-top-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .gallery-news-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 9px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+  }
+  .gallery-news-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+  .gallery-news-date {
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 0.76rem;
+  }
+  .gallery-news-input {
+    flex: 1;
+    min-width: 220px;
+    height: 32px;
+    resize: none;
+    overflow: hidden;
+    line-height: 1.3;
+    padding: 6px 10px;
+    font-size: 0.81rem;
+    background: var(--surface-subtle);
+  }
+
+  /* 카드 핵심 재료 3종 & 효율 TOP 3 금/은/동 테두리 */
+  .blueprint-card {
+    position: relative;
+  }
+  .blueprint-core-mats {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .core-mat-chip {
+    width: 38px;
+    height: 38px;
+    border-radius: 6px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+    overflow: hidden;
+  }
+  @media (max-width: 680px) {
+    .blueprint-card { padding: 12px 8px; gap: 7px; }
+    .blueprint-thumb { width: 72px; height: 72px; }
+    .blueprint-core-mats { gap: 6px; }
+    .core-mat-chip { width: 32px; height: 32px; }
+  }
+  .core-mat-chip img {
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+
+  .blueprint-rank-tag {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    line-height: 1;
+    padding: 3px 6px;
+    border-radius: 5px;
+    letter-spacing: -0.02em;
+    pointer-events: none;
+  }
+  .blueprint-card.rank-gold {
+    border: 2px solid #d99b00;
+    box-shadow: 0 2px 10px rgba(217, 155, 0, 0.22);
+  }
+  .blueprint-card.rank-gold:hover {
+    border-color: #eab308;
+    box-shadow: 0 6px 18px rgba(217, 155, 0, 0.32);
+  }
+  .blueprint-card.rank-gold .blueprint-rank-tag {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #f59e0b;
+  }
+
+  .blueprint-card.rank-silver {
+    border: 2px solid #94a3b8;
+    box-shadow: 0 2px 10px rgba(148, 163, 184, 0.24);
+  }
+  .blueprint-card.rank-silver:hover {
+    border-color: #64748b;
+    box-shadow: 0 6px 18px rgba(148, 163, 184, 0.34);
+  }
+  .blueprint-card.rank-silver .blueprint-rank-tag {
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #94a3b8;
+  }
+
+  .blueprint-card.rank-bronze {
+    border: 2px solid #b86b35;
+    box-shadow: 0 2px 10px rgba(184, 107, 53, 0.20);
+  }
+  .blueprint-card.rank-bronze:hover {
+    border-color: #c97a40;
+    box-shadow: 0 6px 18px rgba(184, 107, 53, 0.30);
+  }
+  .blueprint-card.rank-bronze .blueprint-rank-tag {
+    background: #ffedd5;
+    color: #7c2d12;
+    border: 1px solid #c97a40;
+  }
+
+  [data-theme="dark"] .blueprint-card.rank-gold {
+    border-color: #eab308;
+    box-shadow: 0 2px 12px rgba(234, 179, 8, 0.24);
+  }
+  [data-theme="dark"] .blueprint-card.rank-gold .blueprint-rank-tag {
+    background: rgba(234, 179, 8, 0.22);
+    color: #fde047;
+    border-color: #eab308;
+  }
+  [data-theme="dark"] .blueprint-card.rank-silver {
+    border-color: #cbd5e1;
+    box-shadow: 0 2px 12px rgba(203, 213, 225, 0.22);
+  }
+  [data-theme="dark"] .blueprint-card.rank-silver .blueprint-rank-tag {
+    background: rgba(203, 213, 225, 0.2);
+    color: #e2e8f0;
+    border-color: #94a3b8;
+  }
+  [data-theme="dark"] .blueprint-card.rank-bronze {
+    border-color: #d97736;
+    box-shadow: 0 2px 12px rgba(217, 119, 54, 0.22);
+  }
+  [data-theme="dark"] .blueprint-card.rank-bronze .blueprint-rank-tag {
+    background: rgba(217, 119, 54, 0.22);
+    color: #fdba74;
+    border-color: #d97736;
+  }
+
+
+  /* 개발자 도구 전용 요소 (기본 숨김) */
+  body:not(.dev-mode) .dev-only {
+    display: none !important;
+  }
+  .dev-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .dev-toggle-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .gallery-date-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    box-shadow: var(--shadow-sm);
+    white-space: nowrap;
+  }
+  .rec-news-quick-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 10px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+
 </style>
 </head>
 <body>
@@ -1244,7 +2075,7 @@
   <header class="topbar">
     <div class="brand" id="brandHome" title="설계도 목록으로 이동">
       <h1>노블시티 공업품 계산기</h1>
-      <span class="ver-tag">0.6.3 ver</span>
+      <span class="ver-tag">0.7.0 ver</span>
     </div>
     <div class="topbar-right">
       <button id="btnOpenSettings">⚙️ 설정</button>
@@ -1256,6 +2087,7 @@
     <aside class="sidebar">
       <div class="sidebar-section-label">메뉴</div>
       <button class="nav-item active" data-nav="calculator">공업품 계산기</button>
+      <button class="nav-item" data-nav="recommend">시세 분석</button>
       <button class="nav-item" data-nav="simulator">뽑기 시뮬레이터</button>
       <button class="nav-item placeholder" disabled>추후 추가 예정</button>
     </aside>
@@ -1266,17 +2098,23 @@
       <!-- 화면 1: 설계도 선택 갤러리 -->
       <section id="view-gallery">
         <div class="gallery-controls">
-          <div class="category-row">
-            <span class="category-label">종류</span>
-            <div class="custom-dropdown" id="categoryDropdown">
-              <button type="button" class="dropdown-trigger" id="categoryTrigger">
-                <span id="categoryCurrentLabel">입문 조합법</span>
-                <span class="caret">▼</span>
-              </button>
-              <div class="dropdown-menu" id="categoryMenu"></div>
+          <div class="gallery-top-row">
+            <div class="category-row">
+              <span class="category-label">종류</span>
+              <div class="custom-dropdown" id="categoryDropdown">
+                <button type="button" class="dropdown-trigger" id="categoryTrigger">
+                  <span id="categoryCurrentLabel">입문 조합법</span>
+                  <span class="caret">▼</span>
+                </button>
+                <div class="dropdown-menu" id="categoryMenu"></div>
+              </div>
+              <div class="gallery-date-pill" title="시세 분석 탭에서 최신 경제 뉴스를 붙여넣어 업데이트할 수 있습니다">
+                <span>시세 기준</span>
+                <span class="gallery-news-date" id="galleryNewsDate">미입력</span>
+              </div>
+              <button type="button" class="btn-add-blueprint dev-only" id="btnAddBlueprint">+ 새 설계도 추가</button>
             </div>
           </div>
-          <button type="button" class="btn-add-blueprint" id="btnAddBlueprint">+ 새 설계도 추가</button>
         </div>
 
         <div class="blueprint-grid" id="blueprintGrid"></div>
@@ -1291,7 +2129,7 @@
               <div class="detail-title-row">
                 <button class="btn-sm btn-subtle" id="btnBackToGallery">← 목록</button>
                 <h2 class="detail-title" id="detailItemTitle">프리미엄 스마트폰</h2>
-                <button class="btn-sm" id="btnOpenRecipeEditor">⚙️ 레시피 편집</button>
+                <button class="btn-sm dev-only" id="btnOpenRecipeEditor">⚙️ 레시피 편집</button>
               </div>
 
               <div class="qty-row">
@@ -1365,6 +2203,10 @@
                 <input type="checkbox" id="marketUseBulk" checked />
                 <span>대량상점 이용</span>
               </label>
+              <label class="market-check-row" for="marketUseCraftBonus">
+                <input type="checkbox" id="marketUseCraftBonus" checked />
+                <span>제작 레벨 보너스</span>
+              </label>
               <label class="market-check-row" for="marketUseTax">
                 <input type="checkbox" id="marketUseTax" checked />
                 <span>세율 계산</span>
@@ -1388,6 +2230,15 @@
                   <span class="market-unit">%</span>
                 </div>
                 <span class="market-hint" id="marketBonusHint">×2.3배 적용</span>
+              </div>
+
+              <div class="market-field-row" id="marketCraftBonusRow">
+                <label class="market-field-label" for="marketCraftBonus">제작 레벨 보너스 :</label>
+                <div class="market-input-group">
+                  <input type="number" id="marketCraftBonus" class="bonus-input" min="0" step="any" value="0" />
+                  <span class="market-unit">%</span>
+                </div>
+                <span class="market-hint" id="marketCraftBonusHint">판매가의 0% 별도 지급</span>
               </div>
 
               <div class="market-field-row" id="marketTaxRow">
@@ -1460,6 +2311,90 @@
         </div>
       </section>
 
+      <!-- 화면 3: 시세 분석 -->
+      <section id="view-recommend" style="display:none;">
+        <div class="rec-layout">
+          <!-- 좌측 메인 시세 분석 영역 -->
+          <div style="min-width:0;">
+            <!-- 상단: 거시적 분류 및 시세 입력 -->
+            <div class="rec-head-card">
+              <div class="rec-head-top">
+                <div class="rec-title-group">
+                  <h2>시세 분석</h2>
+                  <span class="rec-scope-tag">광물 부문 7종 · 순수 시세 기준</span>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn-sm" id="btnOpenRawPrices">원재료 단가</button>
+                  <button type="button" class="btn-sm" id="btnOpenNewsModal">상세 입력</button>
+                </div>
+              </div>
+
+              <div class="rec-news-quick-bar">
+                <div class="gallery-news-meta">
+                  <span>최신 시세</span>
+                  <span class="gallery-news-date" id="recNewsDate">미입력</span>
+                </div>
+                <textarea id="recNewsQuickInput" class="gallery-news-input" rows="1" placeholder="여기에 /경제뉴스 전문을 붙여넣어 최신 시세를 업데이트하세요..."></textarea>
+                <button type="button" class="btn-sm btn-primary" id="btnRecApplyQuickNews">시세 적용</button>
+              </div>
+
+              <div class="rec-controls-bar">
+                <div class="rec-chip-group" id="recFilterGroup">
+                  <button type="button" class="rec-chip active" data-rec-filter="all">전체 (7)</button>
+                  <button type="button" class="rec-chip" data-rec-filter="mineral">광물 설계도 (5)</button>
+                  <button type="button" class="rec-chip" data-rec-filter="intro">입문 조합법 (2)</button>
+                </div>
+                <span style="font-size:0.78rem;color:var(--text-secondary);">
+                  * 대량상점 · 제작 레벨 보너스 · 세율 미적용 (순수 시세 1개당 기준)
+                </span>
+              </div>
+            </div>
+
+            <!-- 오늘의 추천 TOP 3 카드 (기본값 고정: 전체 원가 · 마진율순) -->
+            <div class="rec-section-head">
+              <h3>추천 TOP 3</h3>
+              <span class="rec-section-sub" id="recTop3Sub">기본 기준(전체 원가 · 수익비순) 상위 3종 · 카드를 누르면 상세 계산기로 이동합니다.</span>
+            </div>
+            <div class="rec-top3-grid" id="recTop3Grid"></div>
+
+            <!-- 전체 비교표 (세부 정렬 및 원가 계산 설정은 이 표에서만 독립 적용) -->
+            <div class="rec-table-card">
+              <div class="rec-section-head">
+                <h3>광물 공업품 순위</h3>
+                <span class="rec-section-sub" id="recTableSub">1개당 순수 시세 기준 · 필요 제작 횟수는 1셋(64개) 기준</span>
+              </div>
+
+              <div class="rec-table-toolbar">
+                <div class="rec-select-group">
+                  <label for="recSortSelect">정렬</label>
+                  <select id="recSortSelect">
+                    <option value="margin">수익비순 (기본)</option>
+                    <option value="profit">개당 순수익순</option>
+                    <option value="ratio">기준가 대비 %순</option>
+                    <option value="price">개당 시세순</option>
+                  </select>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <div id="recActiveBadges" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"></div>
+                  <button type="button" class="btn-sm" id="btnOpenRecSettings">⚙️ 계산 설정</button>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="rec-table">
+                  <thead id="recTableHead"></thead>
+                  <tbody id="recTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 우측 경제 뉴스 요약 패널 -->
+          <aside class="news-panel" id="recNewsPanel"></aside>
+        </div>
+      </section>
+
       <!-- 사이드바: 시뮬레이터 (미구현 안내) -->
       <section id="view-simulator" style="display:none;">
         <div class="placeholder-page">
@@ -1497,12 +2432,22 @@
         </div>
 
         <div class="setting-group">
+          <label class="dev-toggle-row" for="chkDevMode">
+            <div>
+              <h3 style="margin:0 0 3px;">개발자 도구</h3>
+              <p class="setting-desc" style="margin:0;">새 설계도 추가, 레시피 편집, GitHub 배포용 HTML 추출, JSON 백업 기능을 표시합니다.</p>
+            </div>
+            <input type="checkbox" id="chkDevMode" />
+          </label>
+        </div>
+
+        <div class="setting-group dev-only">
           <h3>HTML 파일에 레시피 영구 고정 (GitHub 배포용)</h3>
           <p class="setting-desc">현재 등록된 모든 설계도가 기본 프리셋으로 고정된 새 <code>index.html</code> 파일을 다운로드합니다.</p>
           <button class="btn-primary btn-sm" id="btnDownloadFixedHtml">고정된 index.html 다운로드</button>
         </div>
 
-        <div class="setting-group">
+        <div class="setting-group dev-only">
           <h3>JSON 백업 및 불러오기</h3>
           <p class="setting-desc">전체 설계도를 백업하거나 개별·전체 JSON 파일을 불러올 수 있습니다.</p>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
@@ -1572,6 +2517,154 @@
           <button class="btn-sm" data-close-modal="editorModal">취소</button>
           <button class="btn-sm btn-primary" id="btnEdSave">저장 및 적용</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 시세 분석 설정 모달 -->
+  <div class="modal-backdrop" id="recSettingsModal">
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <h2>⚙️ 시세 분석 계산 설정</h2>
+        <button class="btn-sm" data-close-modal="recSettingsModal">닫기</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0;font-size:0.79rem;color:var(--text-secondary);">
+          아래 설정은 <strong>광물 공업품 순위표</strong>에만 적용됩니다. 상단 추천 TOP 3는 객관적 기본값(전체 원가 · 수익비순)으로 유지됩니다.
+        </p>
+
+        <div class="rec-modal-tabs">
+          <button type="button" class="rec-modal-tab active" data-rec-mtab="basic">기본 설정</button>
+          <button type="button" class="rec-modal-tab" data-rec-mtab="advanced">고급 설정</button>
+        </div>
+
+        <!-- 기본 설정 탭 -->
+        <div class="rec-modal-pane active" id="recPane-basic">
+          <div class="setting-group">
+            <h3>원가 계산 방식</h3>
+            <p class="setting-desc">옵션에 마우스를 올리면 상세 설명이 표시됩니다.</p>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <label class="rec-option-card" id="optCostFull">
+                <input type="radio" name="recCostModeRadio" value="full" />
+                <div>
+                  <div style="font-size:0.86rem;font-weight:700;">전체 원가 (기본)</div>
+                  <div style="font-size:0.76rem;color:var(--text-secondary);margin-top:2px;">모든 원재료에 위키 기준가 × 경제 뉴스 시세(%)를 적용합니다.</div>
+                </div>
+                <div class="rec-tooltip-bubble">
+                  직접 캔 광물도 유저상점에 팔았을 때의 기회비용을 포함해 원가로 계산합니다. 수익비(판매가÷원가) 비교가 가장 정확합니다.
+                </div>
+              </label>
+
+              <label class="rec-option-card" id="optCostMiner">
+                <input type="radio" name="recCostModeRadio" value="miner" />
+                <div>
+                  <div style="font-size:0.86rem;font-weight:700;">파밍 원가 제외</div>
+                  <div style="font-size:0.76rem;color:var(--text-secondary);margin-top:2px;">직접 파밍하는 광물은 0원, 상점·외부 구매 재료만 원가로 계산합니다.</div>
+                </div>
+                <div class="rec-tooltip-bubble">
+                  직접 파밍하는 광물(석탄·철·금·청금석·다이아몬드·에메랄드·크리스탈·플라스틱)의 원가를 0원으로 설정합니다. 수익비 왜곡을 막기 위해 이 모드에서는 수익비 대신 현금 지출·순수익만 표시됩니다.
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+              <h3 style="margin:0;">내 재료 상태 (체감 원가 가중치)</h3>
+              <button type="button" class="btn-sm" id="btnResetMatStatus">모두 보통으로</button>
+            </div>
+            <p class="setting-desc">
+              창고 사정에 맞춰 <strong>여유(×0.2배)</strong> · <strong>보통(×1.0배)</strong> · <strong>부족(×2.5배)</strong>을 고르면 체감 수익비에 반영됩니다.<br />
+              예: 석탄·청금석·다이아 = 여유, 플라스틱 = 부족 (철/금 조각은 주괴 상태를 따릅니다)
+            </p>
+            <div class="mat-status-grid" id="recMatStatusGrid"></div>
+          </div>
+        </div>
+
+        <!-- 고급 설정 탭 -->
+        <div class="rec-modal-pane" id="recPane-advanced">
+          <div class="setting-group">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+              <h3 style="margin:0;">특정 재료 포함 공업품 제외</h3>
+              <button type="button" class="btn-sm" id="btnResetExcludes">선택 해제</button>
+            </div>
+            <p class="setting-desc">체크한 재료가 1개라도 들어가는 공업품을 아래 순위표에서 숨깁니다.</p>
+            <div class="exclude-chip-grid" id="recExcludeGrid"></div>
+          </div>
+
+          <div class="setting-group">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+              <h3 style="margin:0;">창고 보유량 입력 (선택)</h3>
+              <button type="button" class="btn-sm btn-danger" id="btnResetWarehouse">보유량 비우기</button>
+            </div>
+            <p class="setting-desc">
+              보유 중인 재료를 입력하면 순위표에 <strong>제작 가능 개수</strong>와 예상 판매액이 표시됩니다.<br />
+              비워둔 재료는 제한 없음으로 계산하므로, 확인하고 싶은 핵심 재료만 입력해도 됩니다.
+            </p>
+            <div class="wh-grid" id="recWarehouseGrid"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-sm btn-primary" data-close-modal="recSettingsModal">적용 및 닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 경제 뉴스 붙여넣기 모달 -->
+  <div class="modal-backdrop" id="newsModal">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>경제 뉴스 붙여넣기</h2>
+        <button class="btn-sm" data-close-modal="newsModal">닫기</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0;font-size:0.82rem;color:var(--text-secondary);line-height:1.5;">
+          디스코드 또는 인게임 <code>/경제뉴스</code> 전문을 그대로 붙여넣으세요.<br />
+          공업품 28종 시세와 광물·농작물·목장 변동률(%)이 자동 추출되어 수익 계산기와 추천 화면에 일괄 반영됩니다.
+        </p>
+        <textarea id="newsPasteInput" rows="10" style="width:100%;font-size:0.82rem;line-height:1.45;" placeholder="노블시티 경제 뉴스 · ... 내용을 통째로 붙여넣으세요."></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <button type="button" class="btn-sm btn-subtle" id="btnLoadSampleNews">12/24 예시 불러오기</button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn-sm" data-close-modal="newsModal">취소</button>
+            <button type="button" class="btn-sm btn-primary" id="btnApplyNews">분석 및 시세 적용</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 원재료 단가 확인/수정 모달 -->
+  <div class="modal-backdrop" id="rawPriceModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>원재료 단가 설정 (광물 부문)</h2>
+        <button class="btn-sm" data-close-modal="rawPriceModal">닫기</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0;font-size:0.82rem;color:var(--text-secondary);line-height:1.5;">
+          기본값은 공식 위키 100% 기준가에 오늘 경제 뉴스 배율(%)을 곱해 자동 산출됩니다.<br />
+          유저상점 실거래가나 상점 구매가에 맞춰 개별 단가를 직접 덮어쓸 수 있으며, 비워두면 자동 계산값으로 돌아갑니다.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>재료명</th>
+                <th>구분</th>
+                <th style="text-align:right;">위키 기준가</th>
+                <th style="text-align:right;">자동 산출가</th>
+                <th style="text-align:right;">수동 단가 (원)</th>
+              </tr>
+            </thead>
+            <tbody id="rawPriceTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button type="button" class="btn-sm btn-danger" id="btnResetRawOverrides">수동 단가 초기화</button>
+        <button type="button" class="btn-sm btn-primary" data-close-modal="rawPriceModal">완료</button>
       </div>
     </div>
   </div>
@@ -5299,6 +6392,112 @@
   const ROW_SLOTS = 9;
   const CHEST_SLOTS = 54; // 1상자 = 6줄 = 54셋
   const DEFAULT_CATEGORIES = ['입문 조합법', '작물 비법서', '광물 설계도', '의류 재단서', '수산 가공서', '전체'];
+  // ===================== 공업품 추천 시스템 데이터 (위키 기준가 · 원재료 DB) =====================
+  const MINERAL_RECOMMEND_IDS = new Set([
+    'intro_gilded_lantern',
+    'intro_lapis_brooch',
+    'premium_smartphone',
+    'recipe_1797913051395',
+    'recipe_1797936095243',
+    'recipe_1797937321132',
+    'recipe_1797937707126'
+  ]);
+  const MINERAL_RECOMMEND_NAMES = new Set([
+    '금장 랜턴', '청금석 브로치',
+    '프리미엄 스마트폰', '다이아몬드 반지', '전기 자동차', '스위스 명품 시계', 'AI 반도체 서버'
+  ]);
+
+  // 위키 100% 기본 판매가 (28종 전체)
+  const BASE_SELL_PRICES = {
+    '어묵꼬치': 750, '감자칩 봉지': 750, '면 손수건': 750,
+    '생선 통조림': 800, '당근 잼': 800, '털실 목도리': 800,
+    '금장 랜턴': 1500, '청금석 브로치': 1500,
+    '빈티지 와인': 3800, '콜드프레스 주스': 4000, '어분 비료 포대': 4000,
+    '그래픽 티셔츠': 4200, '프리미엄 스마트폰': 4500, '훈제 연어 세트': 4600,
+    '빈티지 청바지': 4800, '오메가3 캡슐': 4800, '리넨 셔츠': 4900,
+    '싱글몰트 위스키': 5100, '프리미엄 보드카': 5200, '다크 명품 초콜릿': 5700,
+    '스위스 명품 시계': 5750, '전기 자동차': 7000, '고급 초밥 세트': 7200,
+    '실크 스카프': 7500, 'AI 반도체 서버': 8000, '비스포크 정장': 8000,
+    '다이아몬드 반지': 8150, '프리미엄 캐비어 세트': 10000
+  };
+
+  // 광물 부문 원재료 기준가 및 조달 성격
+  const RAW_MATERIAL_DEFS = {
+    '석탄':       { base: 8,    newsKey: '석탄',       minerSelf: true,  group: '광물 (자급)' },
+    '철 주괴':    { base: 29,   newsKey: '철',         minerSelf: true,  group: '광물 (자급)' },
+    '철 조각':    { base: 3,    newsKey: '철',         minerSelf: true,  group: '광물 (자급)' },
+    '금 주괴':    { base: 32,   newsKey: '금',         minerSelf: true,  group: '광물 (자급)' },
+    '금 조각':    { base: 4,    newsKey: '금',         minerSelf: true,  group: '광물 (자급)' },
+    '청금석':     { base: 2,    newsKey: '청금석',     minerSelf: true,  group: '광물 (자급)' },
+    '다이아몬드': { base: 220,  newsKey: '다이아몬드', minerSelf: true,  group: '광물 (자급)' },
+    '에메랄드':   { base: 289,  newsKey: '에메랄드',   minerSelf: true,  group: '광물 (자급)' },
+    '크리스탈':   { base: 10,   newsKey: null,         minerSelf: true,  group: '특수광물 (자급)' },
+    '플라스틱':   { base: 10,   newsKey: null,         minerSelf: true,  group: '특수광물 (자급)' },
+    '유리판':     { base: 37.5, newsKey: null,         minerSelf: false, group: '상점 가공 (유리 100원 역산)' },
+    '가죽':       { base: 40,   newsKey: '가죽',       minerSelf: false, group: '목장 (외부 구매)' },
+    '횃불':       { base: 14.5, newsKey: null,         minerSelf: false, group: '바닐라 가공 (석탄+막대기)' }
+  };
+
+
+  // 여유/보통/부족 상태 설정 대상 (상점 확정 구매 재료인 유리판 제외, 수급처가 따로 있는 광물·가죽만 포함)
+  const MAT_STATUS_ITEMS = [
+    '석탄', '철 주괴', '금 주괴', '청금석', '다이아몬드',
+    '에메랄드', '크리스탈', '플라스틱', '가죽'
+  ];
+  const MAT_STATUS_SET = new Set(MAT_STATUS_ITEMS);
+  // 고급 설정(제외 필터 · 창고 보유량) 대상
+  const REC_ADV_ITEMS = [
+    '석탄', '철 주괴', '금 주괴', '청금석', '다이아몬드',
+    '에메랄드', '크리스탈', '플라스틱', '유리판', '가죽'
+  ];
+  const CORE_MAT_AUX = new Set(['그릇', '유리병', '유리판', '종이', '막대기', '참나무 판자', '참나무 원목', '횃불', '설탕', '뼛가루']);
+  const CORE_MAT_BOOST = { '다이아몬드': 2.2, '에메랄드': 2.2, '크리스탈': 1.8, '플라스틱': 1.8, '갈린 물고기': 2.5, '가죽': 1.6 };
+  const MAT_STATUS_PARENT = {
+    '철 조각': '철 주괴',
+    '금 조각': '금 주괴'
+  };
+  const MAT_STATUS_WEIGHTS = {
+    abundant: 0.2,
+    normal: 1.0,
+    scarce: 2.5
+  };
+
+  const NEWS_RAW_KEYS = [
+    '석탄', '철', '금', '청금석', '다이아몬드', '에메랄드',
+    '밀', '사탕무', '호박', '수박', '당근', '감자', '사탕수수', '코코아 콩', '사과',
+    '목화', '딸기', '약초', '양배추', '토마토', '옥수수', '파인애플', '린넨초', '실크잎', '인디고풀', '루비꽃',
+    '달걀', '우유병', '가죽', '사료'
+  ];
+
+  const DEFAULT_NEWS_TEXT = `노블시티 경제 뉴스 · 12월 24일(목)
+공업품 28개 평균 ▲1%
+상승 TOP 3
+1. 다이아몬드 반지 ▲5%
+2. 훈제 연어 세트 ▲4%
+3. 면 손수건 ▲4%
+하락 TOP 3
+1. 리넨 셔츠 ▼5%
+2. 프리미엄 보드카 ▼5%
+3. 고급 초밥 세트 ▼5%
+주류
+빈티지 와인 · 6,647 루블 ▲3% 싱글몰트 위스키 · 5,476 루블 ▼4% 프리미엄 보드카 · 5,879 루블 ▼5%
+식품
+콜드프레스 주스 · 6,530 루블 ▲4% 감자칩 봉지 · 1,332 루블 ▲4% 당근 잼 · 1,421 루블 ▲4% 다크 명품 초콜릿 · 7,637 루블 ▼2%
+전자
+AI 반도체 서버 · 7,234 루블 ▲2% 프리미엄 스마트폰 · 4,846 루블 ▲1% 전기 자동차 · 7,330 루블 ▼2%
+사치품
+다이아몬드 반지 · 5,788 루블 ▲5% 금장 랜턴 · 2,541 루블 ▲4% 청금석 브로치 · 2,440 루블 ▲3% 스위스 명품 시계 · 3,838 루블 ▼2%
+패션
+면 손수건 · 1,217 루블 ▲4% 털실 목도리 · 1,347 루블 ▲4% 비스포크 정장 · 4,922 루블 ▼1% 그래픽 티셔츠 · 6,096 루블 ▼1% 실크 스카프 · 6,601 루블 ▼1% 빈티지 청바지 · 5,606 루블 ▼3% 리넨 셔츠 · 6,453 루블 ▼5%
+수산
+훈제 연어 세트 · 6,973 루블 ▲4% 어분 비료 포대 · 6,649 루블 ▲4% 오메가3 캡슐 · 8,438 루블 ▲4% 어묵꼬치 · 1,324 루블 ▲4% 생선 통조림 · 1,422 루블 ▲4% 프리미엄 캐비어 세트 · 13,025 루블 ▼4% 고급 초밥 세트 · 10,619 루블 ▼5%
+광물 거래 시세
+석탄 135% ▲1% · 철 117% ▲1% · 금 130% ▲2% · 청금석 114% ▲3% · 다이아몬드 104% ▲3% · 에메랄드 108% 0%
+농작물 거래 시세
+밀 143% 0% · 사탕무 127% ▼2% · 호박 138% ▼1% · 수박 153% ▲2% · 당근 178% ▲4% · 감자 156% ▲2% · 사탕수수 150% ▲1% · 코코아 콩 142% ▼1% · 사과 140% ▲3% · 목화 154% ▲1% · 딸기 162% ▲3% · 약초 148% ▼1% · 양배추 149% ▲1% · 토마토 177% ▲4% · 옥수수 147% ▲1% · 파인애플 143% ▲2% · 린넨초 119% ▼5% · 실크잎 80% ▼1% · 인디고풀 106% ▼3% · 루비꽃 136% ▲1%
+목장 거래 시세
+달걀 142% ▼1% · 우유병 134% ▼2% · 가죽 68% ▼1% · 사료 107% ▼2%`;
+
 
   // 외부 item_db.js + 내장 오버라이드 매핑 병합 로드
   const ITEM_IMAGES = (() => {
@@ -5336,6 +6535,7 @@
       presetVersion: preset.version,
       theme: 'light',
       font: 'pixel',
+      devMode: false,
       selectedCategory: '입문 조합법',
       recipes: JSON.parse(JSON.stringify(preset.recipes)),
       activeRecipeId: preset.recipes[0] ? preset.recipes[0].id : '',
@@ -5349,8 +6549,21 @@
       marketPrices: {},
       marketUseBulk: true,
       marketBulkBonus: 130,
+      marketUseCraftBonus: true,
+      marketCraftBonus: 0,
       marketUseTax: true,
-      marketTaxRate: 30
+      marketTaxRate: 30,
+      marketChanges: {},
+      rawPriceRates: {},
+      rawPriceChanges: {},
+      rawPriceOverrides: {},
+      newsMeta: null,
+      recFilter: 'all',
+      recCostMode: 'full',
+      recSort: 'margin',
+      recMatStatus: {},
+      recExcludeMats: [],
+      recWarehouse: {}
     };
   }
 
@@ -5376,6 +6589,7 @@
         ...parsed,
         theme: parsed.theme === 'dark' ? 'dark' : 'light',
         font: parsed.font === 'default' ? 'default' : 'pixel',
+        devMode: !!parsed.devMode,
         selectedCategory: parsed.selectedCategory || '입문 조합법',
         stackSizes: parsed.stackSizes || {},
         ownedRaw: parsed.ownedRaw || {},
@@ -5386,8 +6600,21 @@
         marketPrices: parsed.marketPrices || {},
         marketUseBulk: typeof parsed.marketUseBulk === 'boolean' ? parsed.marketUseBulk : true,
         marketBulkBonus: Number.isFinite(Number(parsed.marketBulkBonus)) ? Math.max(0, Number(parsed.marketBulkBonus)) : 130,
+        marketUseCraftBonus: typeof parsed.marketUseCraftBonus === 'boolean' ? parsed.marketUseCraftBonus : true,
+        marketCraftBonus: parsed.marketCraftBonus !== undefined && parsed.marketCraftBonus !== '' && Number.isFinite(Number(parsed.marketCraftBonus)) ? Math.max(0, Number(parsed.marketCraftBonus)) : 0,
         marketUseTax: typeof parsed.marketUseTax === 'boolean' ? parsed.marketUseTax : true,
-        marketTaxRate: Number.isFinite(Number(parsed.marketTaxRate)) ? Math.min(100, Math.max(0, Number(parsed.marketTaxRate))) : 30
+        marketTaxRate: Number.isFinite(Number(parsed.marketTaxRate)) ? Math.min(100, Math.max(0, Number(parsed.marketTaxRate))) : 30,
+        marketChanges: parsed.marketChanges || {},
+        rawPriceRates: parsed.rawPriceRates || {},
+        rawPriceChanges: parsed.rawPriceChanges || {},
+        rawPriceOverrides: parsed.rawPriceOverrides || {},
+        newsMeta: parsed.newsMeta || null,
+        recFilter: parsed.recFilter || 'all',
+        recCostMode: parsed.recCostMode === 'miner' ? 'miner' : 'full',
+        recSort: (['margin', 'profit', 'ratio', 'price'].includes(parsed.recSort) ? parsed.recSort : 'margin'),
+        recMatStatus: (parsed.recMatStatus && typeof parsed.recMatStatus === 'object') ? parsed.recMatStatus : {},
+        recExcludeMats: Array.isArray(parsed.recExcludeMats) ? parsed.recExcludeMats : [],
+        recWarehouse: (parsed.recWarehouse && typeof parsed.recWarehouse === 'object') ? parsed.recWarehouse : {}
       };
       if (parsed.presetVersion !== preset.version) {
         merged.presetVersion = preset.version;
@@ -5429,6 +6656,13 @@
       defBtn.classList.toggle('btn-primary', state.font === 'default');
       pixBtn.classList.toggle('btn-primary', state.font === 'pixel');
     }
+  }
+
+  function applyDevMode(enabled) {
+    state.devMode = !!enabled;
+    document.body.classList.toggle('dev-mode', state.devMode);
+    const chk = document.getElementById('chkDevMode');
+    if (chk) chk.checked = state.devMode;
   }
 
   function getActiveRecipe() {
@@ -5695,6 +6929,7 @@
   let lastHandledHash = null;
 
   function buildCurrentHash() {
+    if (currentNav === 'recommend') return '#recommend';
     if (currentNav === 'simulator') return '#simulator';
     if (currentView === 'detail' && state.activeRecipeId) {
       return `#detail/${encodeURIComponent(state.activeRecipeId)}/${currentSubTab}`;
@@ -5731,6 +6966,10 @@
     if (!rawHash || rawHash === 'calculator') {
       currentNav = 'calculator';
       currentView = 'gallery';
+      return;
+    }
+    if (rawHash === 'recommend') {
+      currentNav = 'recommend';
       return;
     }
     if (rawHash === 'simulator') {
@@ -5770,11 +7009,44 @@
     });
     document.getElementById('view-gallery').style.display = (currentNav === 'calculator' && currentView === 'gallery') ? 'block' : 'none';
     document.getElementById('view-detail').style.display = (currentNav === 'calculator' && currentView === 'detail') ? 'block' : 'none';
+    document.body.classList.toggle('nav-recommend', currentNav === 'recommend');
+    document.getElementById('view-recommend').style.display = (currentNav === 'recommend') ? 'block' : 'none';
     document.getElementById('view-simulator').style.display = (currentNav === 'simulator') ? 'block' : 'none';
   }
 
-  // 화면 1 렌더링 (한 줄 4개, 이미지 있으면 출력 / 없으면 단색 임시 이미지)
+  // 공업품 핵심 원재료 3종 추출 (조각은 주괴로 합산 환산, 보조 잡화 비중 축소)
+  function getCoreMaterialsTop3(recipe) {
+    const rawMap = computeExactRawPerUnit(recipe);
+    const merged = new Map();
+    for (const [k, v] of rawMap.entries()) {
+      if (k === '금 조각') {
+        merged.set('금 주괴', (merged.get('금 주괴') || 0) + v / 9);
+      } else if (k === '철 조각') {
+        merged.set('철 주괴', (merged.get('철 주괴') || 0) + v / 9);
+      } else {
+        merged.set(k, (merged.get(k) || 0) + v);
+      }
+    }
+    const scored = [];
+    for (const [name, qty] of merged.entries()) {
+      const w = CORE_MAT_AUX.has(name) ? 0.25 : (CORE_MAT_BOOST[name] || 1.0);
+      scored.push({ name, qty, score: qty * w });
+    }
+    scored.sort((a, b) => b.score - a.score);
+    return scored.slice(0, 3);
+  }
+
+  // 화면 1 렌더링 (한 줄 4개, 핵심 재료 3종 + 시세 분석 효율 TOP 3 금/은/동 테두리)
   function renderGallery() {
+    ensureDefaultNewsLoaded();
+
+    const dateBadge = document.getElementById('galleryNewsDate');
+    if (dateBadge) {
+      dateBadge.textContent = (state.newsMeta && state.newsMeta.dateLabel)
+        ? `${state.newsMeta.dateLabel} 적용 중`
+        : '미입력';
+    }
+
     const categories = Array.from(new Set([...DEFAULT_CATEGORIES, ...state.recipes.map(r => r.category || '광물 설계도')]));
     if (!categories.includes(state.selectedCategory)) state.selectedCategory = '전체';
     document.getElementById('categoryCurrentLabel').textContent = state.selectedCategory;
@@ -5792,6 +7064,22 @@
       `;
     }).join('');
 
+    // 시세 분석 기본 기준(전체 원가 · 수익비순 · 전체 광물 부문) TOP 3 금/은/동 매핑
+    const rankRows = computeMineralRecommendations({
+      costMode: 'full',
+      sortKey: 'margin',
+      useMatStatus: false,
+      useExclude: false,
+      ignoreFilter: true
+    });
+    const rankMap = new Map();
+    rankRows.slice(0, 3).forEach((row, idx) => {
+      rankMap.set(row.recipe.id, {
+        rank: idx + 1,
+        roiPct: row.roiPct
+      });
+    });
+
     const filtered = state.selectedCategory === '전체'
       ? state.recipes
       : state.recipes.filter(r => (r.category || '광물 설계도') === state.selectedCategory);
@@ -5802,14 +7090,32 @@
       return;
     }
 
+    const rankClasses = { 1: 'rank-gold', 2: 'rank-silver', 3: 'rank-bronze' };
+    const rankLabels = { 1: '1위', 2: '2위', 3: '3위' };
+
     grid.innerHTML = filtered.map(r => {
       const lastStage = r.stages[r.stages.length - 1];
       const imgKey = lastStage ? lastStage.outputName : r.name;
+      const rankInfo = rankMap.get(r.id);
+      const rankCls = rankInfo ? rankClasses[rankInfo.rank] : '';
+      const rankBadge = rankInfo
+        ? `<span class="blueprint-rank-tag" title="시세 분석 수익비 ${rankInfo.rank}위 (${rankInfo.roiPct ? Math.round(rankInfo.roiPct) + '%' : '-'})">${rankLabels[rankInfo.rank]}</span>`
+        : '';
+
+      const coreMats = getCoreMaterialsTop3(r);
+      const coreHtml = coreMats.map(m => `
+        <span class="core-mat-chip" title="핵심 재료: ${esc(m.name)} (개당 ${Number(m.qty.toFixed(1))}개)">
+          ${renderItemGraphic(m.name)}
+        </span>
+      `).join('');
+
       return `
-        <div class="blueprint-card" data-open-recipe="${esc(r.id)}">
+        <div class="blueprint-card ${rankCls}" data-open-recipe="${esc(r.id)}">
+          ${rankBadge}
           <div class="blueprint-thumb">
             ${renderItemGraphic(imgKey, r.image || '')}
           </div>
+          <div class="blueprint-core-mats">${coreHtml}</div>
           <div class="blueprint-name">${esc(r.name)}</div>
           <div class="blueprint-meta">${r.stages.length}단계 제작</div>
         </div>
@@ -5912,6 +7218,8 @@
     const s = Number(recipe.finalStackSize) || 64;
     const useBulk = !!state.marketUseBulk;
     const bonusPct = Math.max(0, Number(state.marketBulkBonus) || 0);
+    const useCraftBonus = !!state.marketUseCraftBonus;
+    const craftBonusPct = Math.max(0, Number(state.marketCraftBonus) || 0);
     const useTax = !!state.marketUseTax;
     const taxRate = Math.min(100, Math.max(0, Number(state.marketTaxRate) || 0));
     const savedPrice = state.marketPrices[recipe.id];
@@ -5921,24 +7229,32 @@
     if (qtyMetaEl) qtyMetaEl.textContent = `목표 ${fmtNum(total)}개 (${fmtStacks(total, s)})`;
 
     const bulkChk = document.getElementById('marketUseBulk');
+    const craftChk = document.getElementById('marketUseCraftBonus');
     const taxChk = document.getElementById('marketUseTax');
     const priceIn = document.getElementById('marketUnitPrice');
     const bonusIn = document.getElementById('marketBulkBonus');
     const bonusRow = document.getElementById('marketBonusRow');
     const bonusHint = document.getElementById('marketBonusHint');
+    const craftIn = document.getElementById('marketCraftBonus');
+    const craftRow = document.getElementById('marketCraftBonusRow');
+    const craftHint = document.getElementById('marketCraftBonusHint');
     const taxIn = document.getElementById('marketTaxRate');
     const taxRow = document.getElementById('marketTaxRow');
     const taxHint = document.getElementById('marketTaxHint');
 
     if (bulkChk) bulkChk.checked = useBulk;
+    if (craftChk) craftChk.checked = useCraftBonus;
     if (taxChk) taxChk.checked = useTax;
     if (syncInputs) {
       if (priceIn) priceIn.value = savedPrice !== undefined && savedPrice !== '' ? savedPrice : '';
       if (bonusIn) bonusIn.value = state.marketBulkBonus !== '' ? state.marketBulkBonus : '';
+      if (craftIn) craftIn.value = state.marketCraftBonus !== '' ? state.marketCraftBonus : '';
       if (taxIn) taxIn.value = state.marketTaxRate !== '' ? state.marketTaxRate : '';
     }
     if (bonusIn) bonusIn.disabled = !useBulk;
     if (bonusRow) bonusRow.classList.toggle('disabled', !useBulk);
+    if (craftIn) craftIn.disabled = !useCraftBonus;
+    if (craftRow) craftRow.classList.toggle('disabled', !useCraftBonus);
     if (taxIn) taxIn.disabled = !useTax;
     if (taxRow) taxRow.classList.toggle('disabled', !useTax);
 
@@ -5947,14 +7263,18 @@
     if (bonusHint) {
       bonusHint.textContent = `×${Number(bonusMultiplier.toFixed(4))}배 적용`;
     }
+    if (craftHint) {
+      craftHint.textContent = `판매가의 ${Number(craftBonusPct.toFixed(2))}% 별도 지급`;
+    }
     if (taxHint) {
-      taxHint.textContent = `총 수익의 ${Number(taxRate.toFixed(2))}% 차감`;
+      taxHint.textContent = `판매가의 ${Number(taxRate.toFixed(2))}% 차감`;
     }
 
-    const effectiveUnit = unitPrice * appliedMultiplier;
+    const effectiveUnit = Math.floor(unitPrice * appliedMultiplier + 1e-9);
     const grossRevenue = total * effectiveUnit;
-    const taxAmount = useTax ? (grossRevenue * (taxRate / 100)) : 0;
-    const netRevenue = Math.max(0, grossRevenue - taxAmount);
+    const taxAmount = useTax ? Math.floor(grossRevenue * (taxRate / 100) + 1e-9) : 0;
+    const craftBonusAmount = useCraftBonus ? Math.floor(grossRevenue * (craftBonusPct / 100) + 1e-9) : 0;
+    const netRevenue = Math.max(0, grossRevenue - taxAmount + craftBonusAmount);
 
     document.getElementById('marketTotalRevenue').textContent = fmtWon(netRevenue);
     const bdEl = document.getElementById('marketBreakdown');
@@ -5962,15 +7282,14 @@
       if (unitPrice <= 0) {
         bdEl.textContent = '현재 시세를 입력하면 목표 수량 기준 총 수익이 계산됩니다.';
       } else {
-        const effStr = Number.isInteger(effectiveUnit)
-          ? effectiveUnit.toLocaleString('ko-KR')
-          : Number(effectiveUnit.toFixed(2)).toLocaleString('ko-KR');
+        const effStr = effectiveUnit.toLocaleString('ko-KR');
         const basePart = useBulk
-          ? `개당 ${unitPrice.toLocaleString('ko-KR')}원 × ${Number(appliedMultiplier.toFixed(4))}배 (${effStr}원) × ${fmtNum(total)}개`
-          : `개당 ${unitPrice.toLocaleString('ko-KR')}원 × ${fmtNum(total)}개 (일반 판매)`;
-        bdEl.textContent = useTax
-          ? `${basePart} = ${fmtWon(grossRevenue)}원 − 세금 ${fmtWon(taxAmount)}원 (${Number(taxRate.toFixed(2))}%)`
-          : basePart;
+          ? `개당 ${unitPrice.toLocaleString('ko-KR')}원 × ${Number(appliedMultiplier.toFixed(4))}배 (${effStr}원) × ${fmtNum(total)}개 = ${fmtWon(grossRevenue)}원`
+          : `개당 ${unitPrice.toLocaleString('ko-KR')}원 × ${fmtNum(total)}개 = ${fmtWon(grossRevenue)}원 (일반 판매)`;
+        const parts = [basePart];
+        if (useTax) parts.push(`− 세금 ${fmtWon(taxAmount)}원 (${Number(taxRate.toFixed(2))}%)`);
+        if (useCraftBonus && craftBonusPct > 0) parts.push(`+ 레벨 보너스 ${fmtWon(craftBonusAmount)}원 (${Number(craftBonusPct.toFixed(2))}%)`);
+        bdEl.textContent = parts.join(' ');
       }
     }
   }
@@ -6293,12 +7612,654 @@
     }).join('');
   }
 
+
+  // ===================== 공업품 추천 시스템 엔진 및 렌더링 =====================
+  function escapeRegex(s) {
+    return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function isMineralRecommendRecipe(recipe) {
+    return MINERAL_RECOMMEND_IDS.has(recipe.id) || MINERAL_RECOMMEND_NAMES.has(recipe.name);
+  }
+
+  // 기존 0.6.4 수익 계산기와 동일한 인게임 공식 (단위 수량 기준)
+  function calcRevenueForQty(unitPrice, qty) {
+    const up = Math.max(0, Number(unitPrice) || 0);
+    const total = Math.max(0, Math.floor(qty));
+    const useBulk = !!state.marketUseBulk;
+    const bonusPct = Math.max(0, Number(state.marketBulkBonus) || 0);
+    const useCraftBonus = !!state.marketUseCraftBonus;
+    const craftBonusPct = Math.max(0, Number(state.marketCraftBonus) || 0);
+    const useTax = !!state.marketUseTax;
+    const taxRate = Math.min(100, Math.max(0, Number(state.marketTaxRate) || 0));
+
+    const appliedMultiplier = useBulk ? (1 + bonusPct / 100) : 1;
+    const effectiveUnit = Math.floor(up * appliedMultiplier + 1e-9);
+    const grossRevenue = total * effectiveUnit;
+    const taxAmount = useTax ? Math.floor(grossRevenue * (taxRate / 100) + 1e-9) : 0;
+    const craftBonusAmount = useCraftBonus ? Math.floor(grossRevenue * (craftBonusPct / 100) + 1e-9) : 0;
+    const netRevenue = Math.max(0, grossRevenue - taxAmount + craftBonusAmount);
+    return { effectiveUnit, grossRevenue, taxAmount, craftBonusAmount, netRevenue };
+  }
+
+  // 공업품 1개당 정확한 이론 원재료 소모량 (분수 유지)
+  function computeExactRawPerUnit(recipe) {
+    const n = recipe.stages.length;
+    const outputToIdx = new Map();
+    recipe.stages.forEach((st, idx) => outputToIdx.set(st.outputName.trim(), idx));
+    const demand = new Array(n).fill(0);
+    demand[n - 1] = 1;
+    const rawTotals = new Map();
+
+    for (let i = n - 1; i >= 0; i--) {
+      const st = recipe.stages[i];
+      const outQty = Math.max(1, Number(st.outputQty) || 1);
+      const crafts = demand[i] / outQty;
+      for (const ing of st.ingredients) {
+        const name = ing.name.trim();
+        const need = crafts * (Math.max(1, Number(ing.qty) || 1));
+        const depIdx = outputToIdx.has(name) ? outputToIdx.get(name) : -1;
+        if (depIdx >= 0 && depIdx < i) {
+          demand[depIdx] += need;
+        } else {
+          rawTotals.set(name, (rawTotals.get(name) || 0) + need);
+        }
+      }
+    }
+    return rawTotals;
+  }
+
+  function getAutoRawPrice(name) {
+    const def = RAW_MATERIAL_DEFS[name];
+    if (!def) return 0;
+    if (def.newsKey && Number.isFinite(Number(state.rawPriceRates[def.newsKey]))) {
+      return def.base * (Number(state.rawPriceRates[def.newsKey]) / 100);
+    }
+    return def.base;
+  }
+
+  function getMaterialStatusKey(name) {
+    return MAT_STATUS_PARENT[name] || name;
+  }
+
+  function getMaterialStatus(name) {
+    const key = getMaterialStatusKey(name);
+    if (!MAT_STATUS_SET.has(key)) return 'normal';
+    const v = (state.recMatStatus || {})[key];
+    return (v === 'abundant' || v === 'scarce') ? v : 'normal';
+  }
+
+  function getEffectiveRawPrice(name, costMode, useMatStatus = false) {
+    const def = RAW_MATERIAL_DEFS[name];
+    if (costMode === 'miner' && def && def.minerSelf) return 0;
+    const ov = state.rawPriceOverrides[name];
+    let baseVal = (ov !== undefined && ov !== '' && Number.isFinite(Number(ov)))
+      ? Math.max(0, Number(ov))
+      : getAutoRawPrice(name);
+    if (useMatStatus) {
+      const st = getMaterialStatus(name);
+      baseVal *= (MAT_STATUS_WEIGHTS[st] ?? 1.0);
+    }
+    return baseVal;
+  }
+
+  function formatChangeBadge(val) {
+    if (val === undefined || val === null || val === '') return `<span class="chg-flat">-</span>`;
+    const n = Number(val);
+    if (!Number.isFinite(n) || n === 0) return `<span class="chg-flat">0%</span>`;
+    if (n > 0) return `<span class="chg-up">▲${Number(n.toFixed(1))}%</span>`;
+    return `<span class="chg-down">▼${Number(Math.abs(n).toFixed(1))}%</span>`;
+  }
+
+  function formatEvalBadge(ratioPct) {
+    if (!Number.isFinite(ratioPct) || ratioPct <= 0) return `<span class="eval-pill mid">시세 미입력</span>`;
+    const r = Math.round(ratioPct);
+    const cls = r >= 115 ? 'high' : (r <= 85 ? 'low' : 'mid');
+    return `<span class="eval-pill ${cls}">기준가 ${r}%</span>`;
+  }
+
+  function parseEconomicNews(rawText, fillEmptyOnly = false) {
+    const text = String(rawText || '').trim();
+    if (!text) return { ok: false, count: 0 };
+
+    const dateMatch = text.match(/노블시티\s*경제\s*뉴스\s*·\s*([^\n\r]+)/);
+    const dateLabel = dateMatch ? dateMatch[1].trim() : formatDateStamp();
+
+    const avgMatch = text.match(/공업품\s*\d+개\s*평균\s*(▲|▼)?\s*(\d+(?:\.\d+)?)%/);
+    let avgChange = 0;
+    if (avgMatch) {
+      avgChange = Number(avgMatch[2]) * (avgMatch[1] === '▼' ? -1 : 1);
+    }
+
+    const parseTopSection = (header) => {
+      const idx = text.indexOf(header);
+      if (idx < 0) return [];
+      const sub = text.slice(idx, idx + 260);
+      const out = [];
+      const re = /([1-3])\.\s*([^\n\r▲▼0-9]+?)\s*(▲|▼)\s*(\d+(?:\.\d+)?)%/g;
+      let m;
+      while ((m = re.exec(sub)) !== null && out.length < 3) {
+        out.push({
+          rank: Number(m[1]),
+          name: m[2].trim(),
+          change: Number(m[4]) * (m[3] === '▼' ? -1 : 1)
+        });
+      }
+      return out;
+    };
+    const topUp = parseTopSection('상승 TOP 3');
+    const topDown = parseTopSection('하락 TOP 3');
+
+    let matchedItems = 0;
+    for (const r of state.recipes) {
+      const re = new RegExp(escapeRegex(r.name) + '\\s*·\\s*([\\d,]+)\\s*루블\\s*(?:(▲|▼)?\\s*(\\d+(?:\\.\\d+)?)%)?');
+      const m = text.match(re);
+      if (m) {
+        const price = Number(m[1].replace(/,/g, ''));
+        if (Number.isFinite(price) && price > 0) {
+          if (!fillEmptyOnly || state.marketPrices[r.id] === undefined || state.marketPrices[r.id] === '') {
+            state.marketPrices[r.id] = price;
+          }
+          if (m[3] !== undefined) {
+            state.marketChanges[r.id] = Number(m[3]) * (m[2] === '▼' ? -1 : 1);
+          }
+          matchedItems++;
+        }
+      }
+    }
+
+    let matchedRaws = 0;
+    for (const key of NEWS_RAW_KEYS) {
+      const re = new RegExp(escapeRegex(key) + '\\s+(\\d+)%\\s*(▲|▼)?\\s*(\\d+(?:\\.\\d+)?)%');
+      const m = text.match(re);
+      if (m) {
+        state.rawPriceRates[key] = Number(m[1]);
+        state.rawPriceChanges[key] = Number(m[3]) * (m[2] === '▼' ? -1 : 1);
+        matchedRaws++;
+      }
+    }
+
+    if (matchedItems === 0 && matchedRaws === 0) {
+      return { ok: false, count: 0 };
+    }
+
+    state.newsMeta = {
+      dateLabel,
+      avgChange,
+      topUp,
+      topDown,
+      matchedItems,
+      matchedRaws
+    };
+    return { ok: true, matchedItems, matchedRaws, dateLabel };
+  }
+
+  function ensureDefaultNewsLoaded() {
+    if (!state.newsMeta) {
+      parseEconomicNews(DEFAULT_NEWS_TEXT, true);
+    }
+  }
+
+  function hasWarehouseInput() {
+    const wh = state.recWarehouse || {};
+    return REC_ADV_ITEMS.some(k => wh[k] !== undefined && wh[k] !== '' && Number(wh[k]) >= 0);
+  }
+
+  function computeWarehouseCraftable(rawPerUnit) {
+    if (!hasWarehouseInput()) return null;
+    const wh = state.recWarehouse || {};
+    let maxCraft = Infinity;
+    let limitMat = '';
+    for (const [matName, needPerUnit] of rawPerUnit.entries()) {
+      if (needPerUnit <= 0) continue;
+      // 철 조각/금 조각은 주괴 1개 = 조각 9개로 환산해 주괴 보유량과 연동
+      let whKey = matName;
+      let effectiveNeed = needPerUnit;
+      if (matName === '철 조각') { whKey = '철 주괴'; effectiveNeed = needPerUnit / 9; }
+      else if (matName === '금 조각') { whKey = '금 주괴'; effectiveNeed = needPerUnit / 9; }
+
+      if (wh[whKey] === undefined || wh[whKey] === '') continue;
+      const owned = Math.max(0, Number(wh[whKey]) || 0);
+      const possible = Math.floor(owned / effectiveNeed);
+      if (possible < maxCraft) {
+        maxCraft = possible;
+        limitMat = whKey;
+      }
+    }
+    if (maxCraft === Infinity) return { unlimited: true, maxCraft: null, limitMat: '' };
+    return { unlimited: false, maxCraft, limitMat };
+  }
+
+  function computeMineralRecommendations(opts = {}) {
+    const costMode = opts.costMode || 'full';
+    const sortKey = opts.sortKey || 'margin';
+    const useMatStatus = !!opts.useMatStatus;
+    const useExclude = !!opts.useExclude;
+    const excludeSet = useExclude ? new Set(state.recExcludeMats || []) : new Set();
+
+    const rows = [];
+
+    for (const recipe of state.recipes) {
+      if (!isMineralRecommendRecipe(recipe)) continue;
+      const isIntro = recipe.category === '입문 조합법';
+      if (!opts.ignoreFilter) {
+        if (state.recFilter === 'mineral' && isIntro) continue;
+        if (state.recFilter === 'intro' && !isIntro) continue;
+      }
+
+      const rawPerUnit = computeExactRawPerUnit(recipe);
+
+      // 고급 옵션: 특정 재료 포함 공업품 제외
+      if (excludeSet.size > 0) {
+        let excluded = false;
+        for (const matName of rawPerUnit.keys()) {
+          if (excludeSet.has(matName) || excludeSet.has(getMaterialStatusKey(matName))) {
+            excluded = true;
+            break;
+          }
+        }
+        if (excluded) continue;
+      }
+
+      // 시세 분석은 대량상점 · 제작 레벨 보너스 · 세율을 모두 무시한 순수 시세 기준
+      const unitPrice = Math.max(0, Number(state.marketPrices[recipe.id]) || 0);
+      const basePrice = BASE_SELL_PRICES[recipe.name] || 0;
+      const ratioPct = (basePrice > 0 && unitPrice > 0) ? (unitPrice / basePrice) * 100 : 0;
+      const changePct = state.marketChanges[recipe.id];
+
+      let unitCost = 0;
+      for (const [matName, qty] of rawPerUnit.entries()) {
+        unitCost += qty * getEffectiveRawPrice(matName, costMode, useMatStatus);
+      }
+      const unitProfit = unitPrice - unitCost;
+      // 수익비 = (판매가 ÷ 원가) × 100% (100% = 본전, 200% = 원가의 2배)
+      const roiPct = (costMode === 'full' && unitCost > 0) ? (unitPrice / unitCost) * 100 : null;
+
+      // 셋당(64개) 필요 제작 횟수
+      const setPlan = computePlan(recipe, 64, false);
+      const craftsPerSet = setPlan.stageResults.reduce((acc, st) => acc + st.crafts, 0);
+
+      // 고급 옵션: 창고 보유량 기준 제작 가능량
+      const craftable = useExclude ? computeWarehouseCraftable(rawPerUnit) : null;
+
+      rows.push({
+        recipe,
+        isIntro,
+        unitPrice,
+        basePrice,
+        ratioPct,
+        changePct,
+        unitCost,
+        unitProfit,
+        roiPct,
+        craftsPerSet,
+        craftable
+      });
+    }
+
+    rows.sort((a, b) => {
+      if (sortKey === 'ratio') return b.ratioPct - a.ratioPct;
+      if (sortKey === 'price') return b.unitPrice - a.unitPrice;
+      if (sortKey === 'profit') return b.unitProfit - a.unitProfit;
+      // 기본값: 수익비순 (파밍 원가 제외 모드 등 roiPct가 null이면 개당 순수익순 보조)
+      const ra = a.roiPct === null ? -Infinity : a.roiPct;
+      const rb = b.roiPct === null ? -Infinity : b.roiPct;
+      if (rb !== ra) return rb - ra;
+      return b.unitProfit - a.unitProfit;
+    });
+
+    return rows;
+  }
+
+  function fmtSignedWon(n) {
+    const r = Math.round(n);
+    if (r < 0) return `-${Math.abs(r).toLocaleString('ko-KR')}`;
+    return r.toLocaleString('ko-KR');
+  }
+
+  function getActiveMatStatusCount() {
+    return MAT_STATUS_ITEMS.filter(k => getMaterialStatus(k) !== 'normal').length;
+  }
+
+  function renderRecSettingsModal() {
+    const mode = state.recCostMode || 'full';
+    document.querySelectorAll('input[name="recCostModeRadio"]').forEach(r => {
+      r.checked = (r.value === mode);
+    });
+    const fullCard = document.getElementById('optCostFull');
+    const minerCard = document.getElementById('optCostMiner');
+    if (fullCard) fullCard.classList.toggle('selected', mode === 'full');
+    if (minerCard) minerCard.classList.toggle('selected', mode === 'miner');
+
+    // 기본 탭: 내 재료 상태 (여유 / 보통 / 부족)
+    const statusGrid = document.getElementById('recMatStatusGrid');
+    if (statusGrid) {
+      statusGrid.innerHTML = MAT_STATUS_ITEMS.map(name => {
+        const cur = getMaterialStatus(name);
+        return `
+          <div class="mat-status-row">
+            <span class="mat-status-name">
+              <span class="item-icon-slot">${renderItemGraphic(name)}</span>
+              <span>${esc(name)}</span>
+            </span>
+            <div class="mat-seg">
+              <button type="button" class="mat-seg-btn ${cur === 'abundant' ? 'active-abundant' : ''}" data-mstatus-mat="${esc(name)}" data-mstatus-val="abundant">여유</button>
+              <button type="button" class="mat-seg-btn ${cur === 'normal' ? 'active-normal' : ''}" data-mstatus-mat="${esc(name)}" data-mstatus-val="normal">보통</button>
+              <button type="button" class="mat-seg-btn ${cur === 'scarce' ? 'active-scarce' : ''}" data-mstatus-mat="${esc(name)}" data-mstatus-val="scarce">부족</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 고급 탭 1: 특정 재료 제외 필터
+    const exGrid = document.getElementById('recExcludeGrid');
+    const exSet = new Set(state.recExcludeMats || []);
+    if (exGrid) {
+      exGrid.innerHTML = REC_ADV_ITEMS.map(name => {
+        const checked = exSet.has(name);
+        return `
+          <label class="exclude-chip ${checked ? 'checked' : ''}">
+            <input type="checkbox" class="rec-ex-chk" data-ex-mat="${esc(name)}" ${checked ? 'checked' : ''} />
+            <span>${esc(name)} 제외</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    // 고급 탭 2: 창고 보유량 입력 (셋 / 개)
+    const whGrid = document.getElementById('recWarehouseGrid');
+    const wh = state.recWarehouse || {};
+    if (whGrid) {
+      whGrid.innerHTML = REC_ADV_ITEMS.map(name => {
+        const hasVal = wh[name] !== undefined && wh[name] !== '';
+        const total = hasVal ? Math.max(0, Math.floor(Number(wh[name]) || 0)) : '';
+        const sets = hasVal ? Math.floor(total / 64) : '';
+        const rem = hasVal ? (total % 64) : '';
+        return `
+          <div class="wh-row" data-wh-row="${esc(name)}">
+            <span class="mat-status-name">
+              <span class="item-icon-slot">${renderItemGraphic(name)}</span>
+              <span>${esc(name)}</span>
+            </span>
+            <div class="wh-inputs">
+              <input type="number" min="0" class="wh-sets" data-wh-mat="${esc(name)}" value="${sets}" placeholder="-" />
+              <span>셋</span>
+              <input type="number" min="0" class="wh-rem" data-wh-mat="${esc(name)}" value="${rem}" placeholder="-" />
+              <span>개</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  function renderRecommend() {
+    ensureDefaultNewsLoaded();
+
+    const recDateBadge = document.getElementById('recNewsDate');
+    if (recDateBadge) {
+      recDateBadge.textContent = (state.newsMeta && state.newsMeta.dateLabel)
+        ? `${state.newsMeta.dateLabel} 적용 중`
+        : '미입력';
+    }
+
+    document.querySelectorAll('[data-rec-filter]').forEach(b => {
+      b.classList.toggle('active', b.dataset.recFilter === state.recFilter);
+    });
+
+    const costMode = state.recCostMode || 'full';
+    const isMinerExcluded = costMode === 'miner';
+    const sortKey = ['margin', 'profit', 'ratio', 'price'].includes(state.recSort) ? state.recSort : 'margin';
+    const activeStatusCnt = getActiveMatStatusCount();
+    const excludeList = state.recExcludeMats || [];
+    const showWarehouseCol = hasWarehouseInput();
+
+    const sortSel = document.getElementById('recSortSelect');
+    if (sortSel) sortSel.value = sortKey;
+
+    // 아래 순위표 현재 적용 상태 배지들
+    const badgesEl = document.getElementById('recActiveBadges');
+    if (badgesEl) {
+      const pills = [];
+      pills.push(`<span class="rec-cond-pill">원가: ${isMinerExcluded ? '파밍 원가 제외' : '전체 원가'}</span>`);
+      if (activeStatusCnt > 0) {
+        pills.push(`<span class="rec-cond-pill" style="color:var(--primary);border-color:var(--primary);">재료 상태 ${activeStatusCnt}종</span>`);
+      }
+      if (excludeList.length > 0) {
+        pills.push(`<span class="rec-cond-pill" style="color:var(--red);border-color:var(--red);">제외: ${esc(excludeList.join(', '))}</span>`);
+      }
+      if (showWarehouseCol) {
+        pills.push(`<span class="rec-cond-pill" style="color:var(--green);border-color:var(--green);">창고 보유량 반영</span>`);
+      }
+      badgesEl.innerHTML = pills.join('');
+    }
+
+    // 1. 추천 TOP 3: 아래 순위표 설정과 완전 분리, 항상 기본값(전체 원가 · 재료 보통 · 수익비순)
+    const top3Rows = computeMineralRecommendations({
+      costMode: 'full',
+      sortKey: 'margin',
+      useMatStatus: false,
+      useExclude: false
+    }).slice(0, 3);
+
+    const top3El = document.getElementById('recTop3Grid');
+    top3El.innerHTML = top3Rows.map((row, idx) => {
+      const rank = idx + 1;
+      const roiStr = row.roiPct === null ? '-' : `${Math.round(row.roiPct).toLocaleString('ko-KR')}%`;
+      return `
+        <article class="rec-card ${rank === 1 ? 'rank-1' : ''}" data-rec-open="${esc(row.recipe.id)}">
+          <div class="rec-card-top">
+            <span class="rec-rank-badge ${rank === 1 ? 'r1' : ''}">추천 #${rank}</span>
+            ${formatEvalBadge(row.ratioPct)}
+          </div>
+          <div class="rec-card-item">
+            <div class="rec-card-thumb">${renderItemGraphic(row.recipe.name)}</div>
+            <div style="min-width:0;">
+              <div class="rec-card-name">${esc(row.recipe.name)}</div>
+              <div class="rec-card-cat">${esc(row.recipe.category)} · ${fmtNum(row.unitPrice)}원 ${formatChangeBadge(row.changePct)}</div>
+            </div>
+          </div>
+          <div class="rec-card-metric">
+            <span class="rec-card-metric-label">원가 대비 수익비</span>
+            <span class="rec-card-metric-val">${roiStr}</span>
+          </div>
+          <div class="rec-card-meta-grid">
+            <div class="rec-card-meta-row"><span>오늘 시세</span><strong>${fmtNum(row.unitPrice)}원</strong></div>
+            <div class="rec-card-meta-row"><span>개당 원가</span><strong>${fmtWon(row.unitCost)}원</strong></div>
+            <div class="rec-card-meta-row"><span>개당 순수익</span><strong>${fmtSignedWon(row.unitProfit)}원</strong></div>
+            <div class="rec-card-meta-row"><span>제작 횟수</span><strong>${fmtNum(row.craftsPerSet)}회/셋</strong></div>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    // 2. 아래 광물 공업품 순위표: 사용자 설정(정렬 · 원가 방식 · 재료 상태 · 고급 옵션) 적용
+    const tableRows = computeMineralRecommendations({
+      costMode,
+      sortKey,
+      useMatStatus: true,
+      useExclude: true
+    });
+
+    const theadEl = document.getElementById('recTableHead');
+    const tbodyEl = document.getElementById('recTableBody');
+    const costColTitle = isMinerExcluded
+      ? '현금 지출'
+      : (activeStatusCnt > 0 ? '체감 원가' : '개당 원가');
+    const roiColTitle = activeStatusCnt > 0 ? '체감 수익비' : '수익비';
+
+    theadEl.innerHTML = `
+      <tr>
+        <th style="width:48px;text-align:center;">순위</th>
+        <th>공업품</th>
+        <th class="num">오늘 시세</th>
+        <th class="num">${costColTitle}</th>
+        <th class="num">개당 순수익</th>
+        <th class="num" title="판매가 ÷ 원가 × 100% (100%가 본전, 높을수록 효율 우수)">${roiColTitle}</th>
+        ${showWarehouseCol ? '<th class="num">제작 가능 (보유량)</th>' : ''}
+        <th class="num">필요 제작 횟수 (셋당)</th>
+      </tr>
+    `;
+
+    if (tableRows.length === 0) {
+      tbodyEl.innerHTML = `<tr><td colspan="${showWarehouseCol ? 8 : 7}" style="text-align:center;color:var(--text-muted);padding:26px;">조건에 맞는 공업품이 없습니다. 계산 설정의 제외 필터를 확인해 주세요.</td></tr>`;
+      renderNewsSummaryPanel();
+      return;
+    }
+
+    tbodyEl.innerHTML = tableRows.map((row, idx) => {
+      const roiStr = isMinerExcluded
+        ? `<span style="color:var(--text-muted);font-size:0.8rem;" title="파밍 원가 제외 모드에서는 수익비 왜곡을 막기 위해 표시하지 않습니다">자급 기준</span>`
+        : (row.roiPct === null
+            ? `<span style="color:var(--text-muted);">-</span>`
+            : `<strong style="color:${row.roiPct >= 150 ? 'var(--green)' : (row.roiPct < 100 ? 'var(--red)' : 'var(--text)')};">${Math.round(row.roiPct).toLocaleString('ko-KR')}%</strong>`);
+
+      let whCell = '';
+      if (showWarehouseCol) {
+        const c = row.craftable;
+        if (!c || c.unlimited) {
+          whCell = `<td class="num"><span style="color:var(--text-muted);">제한 없음</span></td>`;
+        } else {
+          const estRev = c.maxCraft * row.unitPrice;
+          whCell = `
+            <td class="num">
+              <strong>${fmtNum(c.maxCraft)}개</strong>
+              <span class="qty-sub">${c.limitMat ? esc(c.limitMat) + ' 기준 · ' : ''}${fmtWon(estRev)}원</span>
+            </td>
+          `;
+        }
+      }
+
+      return `
+        <tr data-rec-open="${esc(row.recipe.id)}">
+          <td style="text-align:center;font-weight:800;color:${idx === 0 ? 'var(--primary)' : 'var(--text-secondary)'};">${idx + 1}</td>
+          <td>
+            <span class="item-cell">
+              <span class="item-icon-slot">${renderItemGraphic(row.recipe.name)}</span>
+              <span>
+                <span>${esc(row.recipe.name)}</span>
+                <span class="qty-sub">${esc(row.recipe.category)} · 기준가 ${fmtNum(row.basePrice)}원</span>
+              </span>
+            </span>
+          </td>
+          <td class="num">
+            <strong>${fmtNum(row.unitPrice)}원</strong> ${formatChangeBadge(row.changePct)}
+            <div style="margin-top:2px;">${formatEvalBadge(row.ratioPct)}</div>
+          </td>
+          <td class="num">${fmtWon(row.unitCost)}원</td>
+          <td class="num" style="color:${row.unitProfit >= 0 ? 'var(--primary)' : 'var(--red)'};font-weight:800;">${fmtSignedWon(row.unitProfit)}원</td>
+          <td class="num">${roiStr}</td>
+          ${whCell}
+          <td class="num"><strong>${fmtNum(row.craftsPerSet)}회</strong><span class="qty-sub">1셋(64개) 기준</span></td>
+        </tr>
+      `;
+    }).join('');
+
+    renderNewsSummaryPanel();
+  }
+
+  function renderNewsSummaryPanel() {
+    const panel = document.getElementById('recNewsPanel');
+    const meta = state.newsMeta;
+    if (!meta) {
+      panel.innerHTML = `
+        <div class="news-panel-head"><h3>경제 뉴스 요약</h3></div>
+        <p style="margin:0;font-size:0.82rem;color:var(--text-muted);">경제 뉴스를 붙여넣으면 요약 정보가 표시됩니다.</p>
+      `;
+      return;
+    }
+
+    const topUpHtml = (meta.topUp || []).map(item => `
+      <li class="news-rank-item">
+        <span>${item.rank}. ${esc(item.name)}</span>
+        ${formatChangeBadge(item.change)}
+      </li>
+    `).join('');
+
+    const topDownHtml = (meta.topDown || []).map(item => `
+      <li class="news-rank-item">
+        <span>${item.rank}. ${esc(item.name)}</span>
+        ${formatChangeBadge(item.change)}
+      </li>
+    `).join('');
+
+    const mineralKeys = ['석탄', '철', '금', '청금석', '다이아몬드', '에메랄드', '가죽'];
+    const mineralHtml = mineralKeys.map(k => {
+      const rate = state.rawPriceRates[k];
+      const chg = state.rawPriceChanges[k];
+      return `
+        <div class="news-mineral-cell">
+          <span style="font-weight:600;">${esc(k)}</span>
+          <span>${rate !== undefined ? rate + '%' : '-'} ${formatChangeBadge(chg)}</span>
+        </div>
+      `;
+    }).join('');
+
+    panel.innerHTML = `
+      <div class="news-panel-head">
+        <h3>경제 뉴스 요약</h3>
+        <span class="news-date-tag">${esc(meta.dateLabel)}</span>
+      </div>
+      <div class="news-avg-box">
+        <span style="font-weight:600;color:var(--text-secondary);">전체 28종 평균</span>
+        <span>${formatChangeBadge(meta.avgChange)}</span>
+      </div>
+      <div>
+        <div class="news-sub-title">상승 TOP 3 (전체)</div>
+        <ul class="news-rank-list">${topUpHtml || '<li class="news-rank-item">데이터 없음</li>'}</ul>
+      </div>
+      <div>
+        <div class="news-sub-title">하락 TOP 3 (전체)</div>
+        <ul class="news-rank-list">${topDownHtml || '<li class="news-rank-item">데이터 없음</li>'}</ul>
+      </div>
+      <div>
+        <div class="news-sub-title">광물 · 관련 재료 시세</div>
+        <div class="news-mineral-grid">${mineralHtml}</div>
+      </div>
+      <div class="news-footnote">
+        * 현재 추천 목록은 <strong>광물 부문 7종</strong>(입문 광물 2종 + 광물 설계도 5종)을 우선 지원하며, 작물·의류·수산 부문은 추후 업데이트에서 추가될 예정입니다.
+      </div>
+    `;
+  }
+
+  function renderRawPriceModal() {
+    const tbody = document.getElementById('rawPriceTableBody');
+    const keys = Object.keys(RAW_MATERIAL_DEFS);
+    tbody.innerHTML = keys.map(name => {
+      const def = RAW_MATERIAL_DEFS[name];
+      const autoVal = getAutoRawPrice(name);
+      const ov = state.rawPriceOverrides[name];
+      const rateTxt = def.newsKey && state.rawPriceRates[def.newsKey] !== undefined
+        ? ` (${state.rawPriceRates[def.newsKey]}%)`
+        : '';
+      return `
+        <tr>
+          <td>
+            <span class="item-cell">
+              <span class="item-icon-slot">${renderItemGraphic(name)}</span>
+              <span>${esc(name)}</span>
+            </span>
+          </td>
+          <td style="font-size:0.8rem;color:var(--text-secondary);">${esc(def.group)}</td>
+          <td style="text-align:right;">${def.base.toLocaleString('ko-KR')}원</td>
+          <td style="text-align:right;font-weight:700;">${Number(autoVal.toFixed(2)).toLocaleString('ko-KR')}원<span class="qty-sub">${rateTxt || '고정'}</span></td>
+          <td style="text-align:right;">
+            <input type="number" min="0" step="any" class="raw-override-input" data-mat="${esc(name)}" value="${ov !== undefined && ov !== '' ? esc(ov) : ''}" placeholder="자동" style="width:92px;" />
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
   function renderAll(syncSource = null) {
     applyTheme(state.theme);
     applyFont(state.font);
+    applyDevMode(state.devMode);
     updateViewVisibility();
     renderGallery();
-    if (currentView === 'detail') renderDetail(syncSource);
+    if (currentNav === 'calculator' && currentView === 'detail') renderDetail(syncSource);
+    if (currentNav === 'recommend') renderRecommend();
     saveState();
   }
 
@@ -6442,6 +8403,17 @@
   document.getElementById('marketBulkBonus').addEventListener('input', (e) => {
     const raw = e.target.value.trim();
     state.marketBulkBonus = raw === '' ? '' : Math.max(0, Number(raw) || 0);
+    renderMarketTab(false);
+    saveState();
+  });
+  document.getElementById('marketUseCraftBonus').addEventListener('change', (e) => {
+    state.marketUseCraftBonus = e.target.checked;
+    renderMarketTab(false);
+    saveState();
+  });
+  document.getElementById('marketCraftBonus').addEventListener('input', (e) => {
+    const raw = e.target.value.trim();
+    state.marketCraftBonus = raw === '' ? '' : Math.max(0, Number(raw) || 0);
     renderMarketTab(false);
     saveState();
   });
@@ -6789,6 +8761,215 @@
     updateUrlHash();
     renderAll('recipe');
     showToast('설계도가 저장되었습니다.');
+  });
+
+
+  // ===================== 공업품 추천 이벤트 바인딩 =====================
+  document.getElementById('view-recommend').addEventListener('click', (e) => {
+    const openEl = e.target.closest('[data-rec-open]');
+    if (openEl) {
+      const id = openEl.dataset.recOpen;
+      if (state.recipes.some(r => r.id === id)) {
+        state.activeRecipeId = id;
+        craftingPreviewIdx = -1;
+        currentNav = 'calculator';
+        currentView = 'detail';
+        currentSubTab = 'market';
+        syncSubTabUI();
+        updateUrlHash();
+        renderAll('recipe');
+      }
+      return;
+    }
+    const filterBtn = e.target.closest('[data-rec-filter]');
+    if (filterBtn) {
+      state.recFilter = filterBtn.dataset.recFilter;
+      renderRecommend();
+      saveState();
+      return;
+    }
+
+  });
+
+  document.getElementById('recSortSelect').addEventListener('change', (e) => {
+    state.recSort = e.target.value;
+    renderRecommend();
+    saveState();
+  });
+
+
+  document.getElementById('btnOpenRecSettings').addEventListener('click', () => {
+    renderRecSettingsModal();
+    document.getElementById('recSettingsModal').classList.add('open');
+  });
+
+  document.querySelectorAll('input[name="recCostModeRadio"]').forEach(radio => {
+    radio.addEventListener('change', (e) => {
+      state.recCostMode = e.target.value === 'miner' ? 'miner' : 'full';
+      renderRecSettingsModal();
+      renderRecommend();
+      saveState();
+    });
+  });
+
+  document.querySelectorAll('.rec-modal-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.dataset.recMtab;
+      document.querySelectorAll('.rec-modal-tab').forEach(t => t.classList.toggle('active', t === tab));
+      document.querySelectorAll('.rec-modal-pane').forEach(p => p.classList.toggle('active', p.id === `recPane-${target}`));
+    });
+  });
+
+  document.getElementById('recMatStatusGrid').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-mstatus-mat]');
+    if (!btn) return;
+    const mat = btn.dataset.mstatusMat;
+    const val = btn.dataset.mstatusVal;
+    if (!state.recMatStatus) state.recMatStatus = {};
+    if (val === 'normal') delete state.recMatStatus[mat];
+    else state.recMatStatus[mat] = val;
+    renderRecSettingsModal();
+    renderRecommend();
+    saveState();
+  });
+
+  document.getElementById('btnResetMatStatus').addEventListener('click', () => {
+    state.recMatStatus = {};
+    renderRecSettingsModal();
+    renderRecommend();
+    saveState();
+    showToast('모든 재료 상태를 보통으로 초기화했습니다.');
+  });
+
+  document.getElementById('recExcludeGrid').addEventListener('change', (e) => {
+    if (!e.target.classList.contains('rec-ex-chk')) return;
+    const mat = e.target.dataset.exMat;
+    const set = new Set(state.recExcludeMats || []);
+    if (e.target.checked) set.add(mat);
+    else set.delete(mat);
+    state.recExcludeMats = Array.from(set);
+    renderRecSettingsModal();
+    renderRecommend();
+    saveState();
+  });
+
+  document.getElementById('btnResetExcludes').addEventListener('click', () => {
+    state.recExcludeMats = [];
+    renderRecSettingsModal();
+    renderRecommend();
+    saveState();
+    showToast('제외 필터를 초기화했습니다.');
+  });
+
+  document.getElementById('recWarehouseGrid').addEventListener('input', (e) => {
+    if (!e.target.classList.contains('wh-sets') && !e.target.classList.contains('wh-rem')) return;
+    const mat = e.target.dataset.whMat;
+    const row = e.target.closest('.wh-row');
+    const setsRaw = row.querySelector('.wh-sets').value.trim();
+    const remRaw = row.querySelector('.wh-rem').value.trim();
+    if (!state.recWarehouse) state.recWarehouse = {};
+    if (setsRaw === '' && remRaw === '') {
+      delete state.recWarehouse[mat];
+    } else {
+      const sets = Math.max(0, Number(setsRaw) || 0);
+      const rem = Math.max(0, Number(remRaw) || 0);
+      state.recWarehouse[mat] = sets * 64 + rem;
+    }
+    renderRecommend();
+    saveState();
+  });
+
+  document.getElementById('btnResetWarehouse').addEventListener('click', () => {
+    state.recWarehouse = {};
+    renderRecSettingsModal();
+    renderRecommend();
+    saveState();
+    showToast('창고 보유량을 초기화했습니다.');
+  });
+
+
+  document.getElementById('chkDevMode').addEventListener('change', (e) => {
+    applyDevMode(e.target.checked);
+    saveState();
+    showToast(state.devMode ? '개발자 도구를 활성화했습니다.' : '개발자 도구를 숨겼습니다.');
+  });
+
+  function applyQuickRecNews(rawText) {
+    const res = parseEconomicNews(rawText, false);
+    if (!res.ok) {
+      showToast('경제 뉴스에서 시세 데이터를 찾지 못했습니다.');
+      return false;
+    }
+    const inp = document.getElementById('recNewsQuickInput');
+    if (inp) inp.value = '';
+    renderAll('recipe');
+    showToast(`${res.dateLabel} 최신 시세 반영 완료 (공업품 ${res.matchedItems}종, 재료 ${res.matchedRaws}종)`);
+    return true;
+  }
+
+  document.getElementById('btnRecApplyQuickNews').addEventListener('click', () => {
+    const txt = document.getElementById('recNewsQuickInput').value;
+    if (!txt.trim()) {
+      document.getElementById('newsModal').classList.add('open');
+      return;
+    }
+    applyQuickRecNews(txt);
+  });
+
+  document.getElementById('recNewsQuickInput').addEventListener('paste', (e) => {
+    const pasted = (e.clipboardData || window.clipboardData)?.getData('text');
+    if (pasted && pasted.includes('루블')) {
+      e.preventDefault();
+      applyQuickRecNews(pasted);
+    }
+  });
+
+  document.getElementById('btnOpenNewsModal').addEventListener('click', () => {
+    document.getElementById('newsModal').classList.add('open');
+  });
+
+  document.getElementById('btnLoadSampleNews').addEventListener('click', () => {
+    document.getElementById('newsPasteInput').value = DEFAULT_NEWS_TEXT;
+    showToast('12/24 경제 뉴스 예시를 불러왔습니다.');
+  });
+
+  document.getElementById('btnApplyNews').addEventListener('click', () => {
+    const txt = document.getElementById('newsPasteInput').value;
+    const res = parseEconomicNews(txt, false);
+    if (!res.ok) {
+      showToast('경제 뉴스에서 시세 데이터를 찾지 못했습니다.');
+      return;
+    }
+    document.getElementById('newsModal').classList.remove('open');
+    renderAll('recipe');
+    showToast(`${res.dateLabel} 시세 반영 완료 (공업품 ${res.matchedItems}종, 재료 ${res.matchedRaws}종)`);
+  });
+
+  document.getElementById('btnOpenRawPrices').addEventListener('click', () => {
+    ensureDefaultNewsLoaded();
+    renderRawPriceModal();
+    document.getElementById('rawPriceModal').classList.add('open');
+  });
+
+  document.getElementById('rawPriceTableBody').addEventListener('input', (e) => {
+    if (!e.target.classList.contains('raw-override-input')) return;
+    const mat = e.target.dataset.mat;
+    const raw = e.target.value.trim();
+    if (raw === '') {
+      delete state.rawPriceOverrides[mat];
+    } else {
+      state.rawPriceOverrides[mat] = Math.max(0, Number(raw) || 0);
+    }
+    renderRecommend();
+    saveState();
+  });
+
+  document.getElementById('btnResetRawOverrides').addEventListener('click', () => {
+    state.rawPriceOverrides = {};
+    renderRawPriceModal();
+    renderRecommend();
+    saveState();
+    showToast('원재료 수동 단가를 초기화했습니다.');
   });
 
   window.addEventListener('hashchange', handleRouteChange);
